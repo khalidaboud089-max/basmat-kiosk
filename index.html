@@ -70,6 +70,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 .tr .tt small{display:block;color:var(--mut);font-size:calc(12.5px*var(--fs));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hb{flex:none;height:48px;min-width:48px;padding:0 12px;border-radius:14px;background:#f1f5f7;color:var(--deep);font-weight:600;font-size:calc(14px*var(--fs));display:flex;align-items:center;justify-content:center;gap:6px}
 .hb svg{width:22px;height:22px}
+#shop.inlist .tr .lg{display:none}
+.tile .col{width:100%;aspect-ratio:1/.78;display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#e6edf1}.tile .col span{background:#f6f9fa;display:grid;place-items:center;overflow:hidden}.tile .col img{width:80%;height:80%;object-fit:contain;mix-blend-mode:multiply}
 .search{height:52px;background:#f1f5f7;border:1px solid #e3eaee;border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--mut)}
 .search svg{width:22px;height:22px}
 .search input{flex:1;border:0;background:none;outline:none;height:100%;font-size:calc(17px*var(--fs));color:var(--ink)}
@@ -440,12 +442,12 @@ let view="home";
 function buildCats(){CATS=[...new Set(P.map(p=>p.category).filter(Boolean))].sort((a,b)=>((ORDER.indexOf(a)+99)%99)-((ORDER.indexOf(b)+99)%99));
   const nOff=P.filter(p=>isOff(p)).length,cnt=c=>P.filter(p=>p.category===c).length;
   $("tiles").innerHTML=`<button class="tile hot" data-c="offers"><span class="ic">${I.offers}</span><span class="lb"><b>العروض والخصومات</b><small>${ar(O.length+B.length)} عروض · ${ar(nOff)} منتج عليه خصم</small></span><span class="go2">${I.arrow}</span></button>
-  <button class="tile" data-c="all"><span class="ic">${I.all}</span><span class="lb"><b>كل المنتجات</b><small>${ar(P.length)} منتج</small></span></button>`+
+  <button class="tile ph2" data-c="all">${(()=>{const L=CATS.map(repOf).filter(Boolean).slice(0,4);return L.length===4?`<span class="col">${L.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.all}</span></span>`})()}<span class="lb"><b>كل المنتجات</b><small>${ar(P.length)} منتج</small></span></button>`+
   CATS.map(c=>{const p=repOf(c);return p?`<button class="tile ph2" data-c="${esc(c)}" style="${catCol(c)}"><span class="pic"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`
    :`<button class="tile" data-c="${esc(c)}" style="${catCol(c)}"><span class="ic">${catIc(c)}</span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`}).join("")+
   `<div class="qa"><button data-act="scan"><span class="i">${I.scan}</span>امسح الكود</button><button data-act="help"><span class="i">${I.help}</span>كيف أطلب؟</button><button data-act="big"><span class="i">${I.text}</span><span id="bigL">تكبير الخط</span></button><button data-act="ss"><span class="i">${I.play}</span>العروض</button></div>`}
-function showList(c){view="list";cat=c;$("home").classList.add("hide");$("plist").classList.remove("hide");$("homeBtn").classList.remove("hide");renderGrid();$("main").scrollTop=0}
-function goHome(){view="home";q="";$("q").value="";$("plist").classList.add("hide");$("home").classList.remove("hide");$("homeBtn").classList.add("hide");renderGrid();$("main").scrollTop=0}
+function showList(c){view="list";$("shop").classList.add("inlist");cat=c;$("home").classList.add("hide");$("plist").classList.remove("hide");$("homeBtn").classList.remove("hide");renderGrid();$("main").scrollTop=0}
+function goHome(){view="home";$("shop").classList.remove("inlist");q="";$("q").value="";$("plist").classList.add("hide");$("home").classList.remove("hide");$("homeBtn").classList.add("hide");renderGrid();$("main").scrollTop=0}
 const img=p=>p&&p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="ph">${catIc(p&&p.category)}</span>`;
 function tags(p){const t=[];const b=bogoOf(p),o=pctOf(p),bn=bundleFor(p.id);if(b)t.push(`<span class="tg g">${esc(bogoLbl(b))}</span>`);if(o)t.push(`<span class="tg">خصم ${ar(o.pct)}٪</span>`);else if(+p.old_price>p.price)t.push(`<span class="tg">وفّر ${ar(Math.round((1-p.price/p.old_price)*100))}٪</span>`);if(bn)t.push(`<span class="tg b">🎁 معه عرض</span>`);return t.join("")}
 function list(){const qq=q.toLowerCase();let r=P.filter(p=>(cat==="all"||cat==="offers"||p.category===cat)&&(cat!=="offers"||q||isOff(p)||p.featured)&&(!qq||(p.name||"").toLowerCase().includes(qq)||(p.brand||"").toLowerCase().includes(qq)||String(p.barcode||"")===q));
