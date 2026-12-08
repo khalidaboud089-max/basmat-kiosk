@@ -223,7 +223,7 @@ del{color:var(--mut);font-size:calc(12px*var(--fs));display:block;margin-top:3px
 .bc{background:var(--bg);border-radius:18px;padding:14px;margin:10px 0}.bc svg{width:100%;height:70px;display:block}.bc div{direction:ltr;letter-spacing:4px;font-weight:700}
 .spin{width:44px;height:44px;border:5px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp 1s linear infinite;margin:20px auto}@keyframes sp{to{transform:rotate(360deg)}}
 @media(max-width:600px){.ov{padding:8px}.box{padding:20px 14px;border-radius:26px}.box h2{font-size:calc(22px*var(--fs))}.pd{grid-template-columns:1fr;gap:10px}.pd .im{aspect-ratio:auto;height:34vh}.pd .in{padding-top:0}.pd .now{font-size:calc(28px*var(--fs))}.cart{height:100%;border-radius:24px}.cb{display:flex;flex-direction:column;overflow-y:auto;padding:10px;gap:10px}.cl,.cr{overflow:visible;flex:none;min-height:auto}.items{overflow:visible;flex:none}.it{grid-template-columns:56px minmax(0,1fr) auto;gap:10px}.it .th{width:56px;height:56px}.qty button{width:42px;height:42px}.qty span{min-width:26px}.uc{flex-basis:200px}.ch{padding:12px 14px}.pad button{height:60px}.phone{font-size:28px;height:62px}.ord{font-size:38px}.pay{padding:14px}.pay .e{width:54px;height:54px;font-size:32px}.btn{height:58px}}
-@media(min-width:620px){html{background:#c9d9e1;overflow:hidden}body:not(.adm-on){max-width:440px;margin:0 auto;transform:translateZ(0);box-shadow:0 0 60px rgba(15,61,86,.25)}}
+@media(min-width:620px) and (orientation:landscape){html{background:#c9d9e1;overflow:hidden}body:not(.adm-on){max-width:440px;margin:0 auto;transform:translateZ(0);box-shadow:0 0 60px rgba(15,61,86,.25)}}
 .toast{position:fixed;bottom:150px;left:50%;transform:translate(-50%,200px);background:var(--deep);color:#fff;padding:14px 24px;border-radius:16px;font-weight:600;z-index:90;transition:transform .3s;max-width:90vw;text-align:center}
 .toast:not(.on){opacity:0}.toast.on{transform:translate(-50%,0)}
 .demo{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:95;background:var(--gold);color:var(--deep);font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;opacity:.9;pointer-events:none}
@@ -655,11 +655,11 @@ const api={
 
 /* ================= لوحة المشتريات ================= */
 let tab="orders",AD={},pq="",ppage=0,oFilter="new",ordT;
-async function openAdm(){$("adm").classList.add("on");document.body.classList.add("adm-on");$("demoTag").classList.add("hide");$("admMode").textContent=LIVE?"● متصل بقاعدة البيانات":"● وضع التجربة (يحفظ على هذا الجهاز)";await admLoad();renderAdm();apStart()}
+async function openAdm(){$("adm").classList.add("on");document.body.classList.add("adm-on");try{fitTab()}catch(e){};$("demoTag").classList.add("hide");$("admMode").textContent=LIVE?"● متصل بقاعدة البيانات":"● وضع التجربة (يحفظ على هذا الجهاز)";await admLoad();renderAdm();apStart()}
 async function admLoad(){try{const [p,b,a,o,s]=await Promise.all(["ks_products","ks_bundles","ks_ads","ks_offers"].map(t=>api.list(t)).concat([api.sget()]));AD={p,b,a,o,s}}catch(e){toast("تعذر تحميل البيانات: "+e.message)}}
 $("admTabs").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;tab=t.dataset.t;pq="";ppage=0;document.querySelectorAll("#admTabs button").forEach(b=>b.setAttribute("aria-pressed",b===t));renderAdm()});
-$("admKiosk").onclick=async()=>{$("adm").classList.remove("on");document.body.classList.remove("adm-on");$("demoTag").classList.toggle("hide",LIVE);clearInterval(ordT);await load();wake()};
-$("admOut").onclick=()=>{PIN=null;clearInterval(apT);$("adm").classList.remove("on");document.body.classList.remove("adm-on");clearInterval(ordT);load()};
+$("admKiosk").onclick=async()=>{$("adm").classList.remove("on");document.body.classList.remove("adm-on");fitTab();$("demoTag").classList.toggle("hide",LIVE);clearInterval(ordT);await load();wake()};
+$("admOut").onclick=()=>{PIN=null;clearInterval(apT);$("adm").classList.remove("on");document.body.classList.remove("adm-on");fitTab();clearInterval(ordT);load()};
 const pName=id=>{const p=(AD.p||[]).find(x=>x.id===id);return p?p.name:"(غير موجود) "+id};
 const pOpts=sel=>(AD.p||[]).filter(p=>p.active!==false).map(p=>`<option value="${esc(p.id)}"${p.id===sel?" selected":""}>${esc(p.name.slice(0,70))} — ${ar(p.price)}</option>`).join("");
 const catOpts=sel=>[...new Set((AD.p||[]).map(p=>p.category).filter(Boolean))].map(c=>`<option${c===sel?" selected":""}>${esc(c)}</option>`).join("");
@@ -784,6 +784,13 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
+/* تحديث تلقائي: يفحص نسخة جديدة كل ١٠ دقائق ويحدّث والجهاز على شاشة العروض */
+const BUILD="1796773827";
+setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
+ const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
+ if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
+function fitTab(){const w=innerWidth,h=innerHeight,de=document.documentElement;if(document.body.classList.contains("adm-on")||w<600||w>h){de.style.zoom="";return}de.style.zoom=Math.max(1,Math.min(w/440,h/860)).toFixed(3)}
+addEventListener("resize",()=>{document.documentElement.style.zoom="";requestAnimationFrame(fitTab)});fitTab();
 load();setInterval(()=>{if(LIVE)rpc("ks_heartbeat",{p_kiosk:KIOSK,p_info:{branch:ls.get("ks_branch",""),products:P.length}}).catch(()=>{})},60000);
 window.__ks={calc,onScan,add,get cart(){return cart}};
 })();
