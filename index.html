@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f3d56">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <title>نظام الخدمة الذاتية — بصمة الاهتمام للاتصالات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -785,10 +786,14 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل ١٠ دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1796773827";
+const BUILD="1796774071";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
+/* ملء الشاشة: أول لمسة تخفي شريط كروم والتبويبات */
+function goFull(){const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement||document.body.classList.contains("adm-on")||matchMedia("(display-mode: fullscreen)").matches)return;
+ try{const p=(e.requestFullscreen||e.webkitRequestFullscreen).call(e,{navigationUI:"hide"});if(p&&p.catch)p.catch(()=>{})}catch(_){}}
+addEventListener("pointerdown",goFull,true);
 function fitTab(){const w=innerWidth,h=innerHeight,de=document.documentElement;if(document.body.classList.contains("adm-on")||w<600||w>h){de.style.zoom="";return}de.style.zoom=Math.max(1,Math.min(w/440,h/860)).toFixed(3)}
 addEventListener("resize",()=>{document.documentElement.style.zoom="";requestAnimationFrame(fitTab)});fitTab();
 load();setInterval(()=>{if(LIVE)rpc("ks_heartbeat",{p_kiosk:KIOSK,p_info:{branch:ls.get("ks_branch",""),products:P.length}}).catch(()=>{})},60000);
