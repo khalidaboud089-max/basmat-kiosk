@@ -7,12 +7,12 @@
 <meta name="theme-color" content="#0f3d56">
 <title>نظام الخدمة الذاتية — بصمة الاهتمام للاتصالات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--brand:#1f5f7f;--deep:#0f3d56;--ink:#14303d;--mut:#647a85;--line:#dbe6eb;--bg:#eef4f7;--card:#fff;--gold:#f2b33d;--gold-s:#fff3d9;--red:#c9412f;--green:#1d8457;--green-s:#e3f4ec;--r:20px;--sh:0 1px 2px rgba(15,61,86,.06),0 8px 24px rgba(15,61,86,.08);--fs:1}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{font:calc(17px*var(--fs))/1.5 "IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body{font:calc(17px*var(--fs))/1.5 "Tajawal",Tahoma,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
@@ -22,10 +22,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 
 /* ===== شاشة التوقف — بانر منتجات كبير ===== */
 #attract{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#fff;color:var(--deep);overflow:hidden}
-.ss-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) 20px 10px}
+.ss-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(8px,env(safe-area-inset-top)) 16px 6px}
 .ss-top .lgc{width:210px;height:88px;overflow:hidden;position:relative;flex:none}.ss-top .lgc img{position:absolute;width:230px;max-width:none;height:auto;top:-50px;left:-10px}
-.ss-pill{font-size:13px;font-weight:600;color:var(--brand);background:#e9f2f6;border-radius:99px;padding:6px 12px;white-space:nowrap}
-.ss-prog{flex:none;display:flex;gap:5px;padding:0 20px 12px}
+.ss-pill{font-size:15px;flex:none;font-weight:600;color:var(--brand);background:#e9f2f6;border-radius:99px;padding:6px 12px;white-space:nowrap}
+.ss-prog{display:none}
 .ss-prog i{flex:1;height:3px;border-radius:3px;background:#e3ebef;overflow:hidden;position:relative}
 .ss-prog i b{position:absolute;inset:0;background:var(--brand);transform-origin:right;transform:scaleX(0)}
 .ss-prog i.done b{transform:scaleX(1)}
@@ -34,17 +34,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 #attract .slides{position:relative;flex:1;min-height:0}
 .slide{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;text-align:right}
 .slide.on{opacity:1;visibility:visible;transition:opacity .9s ease}
-.slide .im{flex:1;min-height:0;position:relative;margin:0 16px;border-radius:28px;background:radial-gradient(85% 75% at 50% 45%,#ffffff 0%,#eef3f6 70%,#e4ecf0 100%);overflow:hidden}
-.slide .im img{position:absolute;top:7%;left:9%;width:82%;height:86%;object-fit:contain;mix-blend-mode:multiply}
+.slide .im{flex:1;min-height:0;position:relative;margin:0 10px;border-radius:30px;background:radial-gradient(85% 75% at 50% 45%,#ffffff 0%,#eef3f6 70%,#e4ecf0 100%);overflow:hidden}
+.slide .im img{position:absolute;top:5%;left:5%;width:90%;height:90%;object-fit:contain;mix-blend-mode:multiply}
 .slide.on .im img{animation:kb 7s ease-out both}
 @keyframes kb{from{transform:scale(.9) translateY(10px);opacity:.3}to{transform:scale(1.03)}}
 .slide .bd{position:absolute;top:16px;right:16px;background:var(--deep);color:#fff;font-weight:600;border-radius:12px;padding:7px 14px;font-size:15px;z-index:1}
 .slide .bd.g{background:var(--gold);color:var(--deep)}
 .slide .off{position:absolute;bottom:16px;left:16px;width:84px;height:84px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;text-align:center;font-weight:700;line-height:1.05;font-size:22px;z-index:1;box-shadow:0 10px 22px rgba(201,65,47,.35)}
 .slide .off small{display:block;font-size:12px;font-weight:600}
-.slide .tx{flex:none;padding:16px 22px 6px}
+.slide .tx{flex:none;padding:12px 20px 2px}
 .slide .ct{font-size:14px;font-weight:600;color:var(--brand)}
-.slide h2{margin:4px 0 0;font-size:clamp(22px,6.2vw,30px);line-height:1.25;font-weight:700;color:var(--deep);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.slide h2{margin:2px 0 0;font-size:clamp(21px,5.8vw,28px);line-height:1.3;font-weight:800;color:var(--deep);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .slide p{margin:6px 0 0;color:var(--mut);font-size:16px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .slide .pr{display:flex;align-items:baseline;gap:12px;margin-top:8px}
 .slide .pz{font-size:clamp(30px,9vw,40px);font-weight:700;color:var(--deep);line-height:1}
@@ -52,8 +52,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 .slide del{font-size:18px}
 .slide.on .tx>*{animation:txIn .7s both}.slide.on .tx>*:nth-child(2){animation-delay:.08s}.slide.on .tx>*:nth-child(3){animation-delay:.16s}.slide.on .tx>*:nth-child(4){animation-delay:.24s}
 @keyframes txIn{from{transform:translateY(16px);opacity:0}}
-.ss-foot{flex:none;padding:12px 18px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
-.ss-start{height:72px;border-radius:20px;background:var(--deep);color:#fff;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 14px 28px rgba(15,61,86,.28)}
+.ss-foot{flex:none;padding:10px 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.ss-start{height:68px;border-radius:20px;background:var(--deep);color:#fff;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 14px 28px rgba(15,61,86,.28)}
 .ss-start svg{width:26px;height:26px}
 .ss-tip{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;color:var(--mut)}
 .ss-tip svg{width:20px;height:20px;color:var(--brand)}
@@ -73,11 +73,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 .search{height:52px;background:#f1f5f7;border:1px solid #e3eaee;border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--mut)}
 .search svg{width:22px;height:22px}
 .search input{flex:1;border:0;background:none;outline:none;height:100%;font-size:calc(17px*var(--fs));color:var(--ink)}
-main{flex:1;overflow-y:auto;padding:14px 14px 120px;scroll-behavior:smooth}
+main{flex:1;overflow-y:auto;padding:14px 14px 200px;scroll-behavior:smooth}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tile{border-radius:22px;background:#fff;border:1px solid #e6edf1;box-shadow:0 1px 2px rgba(15,61,86,.04);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px;text-align:right;color:var(--deep);min-height:150px;transition:transform .12s,border-color .12s}
 .tile:active{transform:scale(.97);border-color:var(--brand)}
 .tile .ic{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;background:var(--icb,#eaf2f6);color:var(--ic,var(--brand))}
+.tile.ph2{padding:0;overflow:hidden;gap:0;min-height:0;justify-content:flex-start}
+.tile.ph2 .pic{width:100%;aspect-ratio:1/.78;background:radial-gradient(80% 80% at 50% 45%,#fff 0%,var(--icb,#eef3f6) 100%);display:grid;place-items:center;position:relative;overflow:hidden}
+.tile.ph2 .pic img{width:78%;height:84%;object-fit:contain;mix-blend-mode:multiply;transition:transform .3s}
+.tile.ph2:active .pic img{transform:scale(1.06)}
+.tile.ph2 .lb{padding:10px 14px 12px;width:100%}
+.tile.ph2 .lb b{font-weight:800}
 .tile .ic svg{width:36px;height:36px}
 .tile .lb b{display:block;font-size:calc(17px*var(--fs));line-height:1.3}
 .tile .lb small{display:block;font-weight:500;color:var(--mut);font-size:calc(13px*var(--fs));margin-top:2px}
@@ -267,7 +273,7 @@ td .th{width:46px;height:46px;border-radius:10px;background:#f5f8fa;display:grid
 
 <!-- شاشة التوقف -->
 <section id="attract" aria-label="شاشة العروض">
-  <div class="ss-top"><span class="lgc"><img id="atLogo" alt="بصمة الاهتمام للاتصالات"></span><span class="ss-pill">خدمة ذاتية · اطلب وادفع بنفسك</span></div>
+  <div class="ss-top"><span class="lgc"><img id="atLogo" alt="بصمة الاهتمام للاتصالات"></span><span class="ss-pill">خدمة ذاتية</span></div>
   <div class="ss-prog" id="dots"></div>
   <div class="slides" id="slides"></div>
   <div class="ss-foot"><button class="ss-start" id="ssStart">ابدأ الطلب <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -428,12 +434,15 @@ const ICO={"العروض":"🔥","كل المنتجات":"🛍️","شواحن �
 const ORDER=["شواحن وكيابل","إكسسوارات","سماعات","جوالات وتابلت","ساعات ذكية","باقات التوفير","ألعاب وبلايستيشن","المنزل الذكي","كمبيوتر وجيمنج"];
 let CATS=[],cat="offers",q="",sort="",cart={},coupon=null,phone="",payM="cashier";
 const isOff=p=>!!(pctOf(p)||bogoOf(p)||bundleFor(p.id)||B.some(b=>b.offer_id===p.id)||(+p.old_price>p.price));
+const REPK=[[/شواحن|شاحن|كيب/,/شاحن.*(جداري|منزلي)|شاحن/],[/سماع/,/سماعة.*(بلوتوث|لاسلكية|رأس)|ايربودز|سماعة/],[/إكسسو|اكسسو/,/جراب|حامل|كفر/],[/جوال|تابلت/,/ايفون|آيفون|جالكسي|جوال/],[/ساع/,/ساعة/],[/ألعاب|بلاي/,/بلايستيشن|يد تحكم|ألعاب/],[/كمبيوتر|جيمنج/,/شاشة|تجميعة|ماوس|كيبورد/],[/المنزل/,/مكنسة|روبوت|قلاية|كاميرا/],[/باقات|توفير/,/./]];
+const repOf=c=>{const L=P.filter(p=>p.category===c&&p.image_url);if(!L.length)return null;const k=REPK.find(x=>x[0].test(c));const M=k?L.filter(p=>k[1].test(p.name)):[];const pool=M.length?M:L;return pool.sort((a,b)=>((b.featured?1:0)-(a.featured?1:0))||b.price-a.price)[0]};
 let view="home";
 function buildCats(){CATS=[...new Set(P.map(p=>p.category).filter(Boolean))].sort((a,b)=>((ORDER.indexOf(a)+99)%99)-((ORDER.indexOf(b)+99)%99));
   const nOff=P.filter(p=>isOff(p)).length,cnt=c=>P.filter(p=>p.category===c).length;
   $("tiles").innerHTML=`<button class="tile hot" data-c="offers"><span class="ic">${I.offers}</span><span class="lb"><b>العروض والخصومات</b><small>${ar(O.length+B.length)} عروض · ${ar(nOff)} منتج عليه خصم</small></span><span class="go2">${I.arrow}</span></button>
   <button class="tile" data-c="all"><span class="ic">${I.all}</span><span class="lb"><b>كل المنتجات</b><small>${ar(P.length)} منتج</small></span></button>`+
-  CATS.map(c=>`<button class="tile" data-c="${esc(c)}" style="${catCol(c)}"><span class="ic">${catIc(c)}</span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`).join("")+
+  CATS.map(c=>{const p=repOf(c);return p?`<button class="tile ph2" data-c="${esc(c)}" style="${catCol(c)}"><span class="pic"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`
+   :`<button class="tile" data-c="${esc(c)}" style="${catCol(c)}"><span class="ic">${catIc(c)}</span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`}).join("")+
   `<div class="qa"><button data-act="scan"><span class="i">${I.scan}</span>امسح الكود</button><button data-act="help"><span class="i">${I.help}</span>كيف أطلب؟</button><button data-act="big"><span class="i">${I.text}</span><span id="bigL">تكبير الخط</span></button><button data-act="ss"><span class="i">${I.play}</span>العروض</button></div>`}
 function showList(c){view="list";cat=c;$("home").classList.add("hide");$("plist").classList.remove("hide");$("homeBtn").classList.remove("hide");renderGrid();$("main").scrollTop=0}
 function goHome(){view="home";q="";$("q").value="";$("plist").classList.add("hide");$("home").classList.remove("hide");$("homeBtn").classList.add("hide");renderGrid();$("main").scrollTop=0}
