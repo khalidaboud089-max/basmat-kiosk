@@ -655,14 +655,34 @@ const api={
 
 /* ================= لوحة المشتريات ================= */
 let tab="orders",AD={},pq="",ppage=0,oFilter="new",ordT;
-async function openAdm(){$("adm").classList.add("on");document.body.classList.add("adm-on");$("demoTag").classList.add("hide");$("admMode").textContent=LIVE?"● متصل بقاعدة البيانات":"● وضع التجربة (يحفظ على هذا الجهاز)";await admLoad();renderAdm()}
+async function openAdm(){$("adm").classList.add("on");document.body.classList.add("adm-on");$("demoTag").classList.add("hide");$("admMode").textContent=LIVE?"● متصل بقاعدة البيانات":"● وضع التجربة (يحفظ على هذا الجهاز)";await admLoad();renderAdm();apStart()}
 async function admLoad(){try{const [p,b,a,o,s]=await Promise.all(["ks_products","ks_bundles","ks_ads","ks_offers"].map(t=>api.list(t)).concat([api.sget()]));AD={p,b,a,o,s}}catch(e){toast("تعذر تحميل البيانات: "+e.message)}}
 $("admTabs").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;tab=t.dataset.t;pq="";ppage=0;document.querySelectorAll("#admTabs button").forEach(b=>b.setAttribute("aria-pressed",b===t));renderAdm()});
 $("admKiosk").onclick=async()=>{$("adm").classList.remove("on");document.body.classList.remove("adm-on");$("demoTag").classList.toggle("hide",LIVE);clearInterval(ordT);await load();wake()};
-$("admOut").onclick=()=>{PIN=null;$("adm").classList.remove("on");document.body.classList.remove("adm-on");clearInterval(ordT);load()};
+$("admOut").onclick=()=>{PIN=null;clearInterval(apT);$("adm").classList.remove("on");document.body.classList.remove("adm-on");clearInterval(ordT);load()};
 const pName=id=>{const p=(AD.p||[]).find(x=>x.id===id);return p?p.name:"(غير موجود) "+id};
 const pOpts=sel=>(AD.p||[]).filter(p=>p.active!==false).map(p=>`<option value="${esc(p.id)}"${p.id===sel?" selected":""}>${esc(p.name.slice(0,70))} — ${ar(p.price)}</option>`).join("");
 const catOpts=sel=>[...new Set((AD.p||[]).map(p=>p.category).filter(Boolean))].map(c=>`<option${c===sel?" selected":""}>${esc(c)}</option>`).join("");
+/* ===== الطباعة التلقائية عند الاستقبال ===== */
+let apT;const apOn=()=>!!ls.get("ks_autoprint",0);
+const prSet=()=>new Set(ls.get("ks_printed",[]));const prSave=s=>ls.set("ks_printed",[...s].slice(-400));
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,.22].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+d);o.start(a.currentTime+d);o.stop(a.currentTime+d+.15)})}catch(e){}}
+function printOrder(o){const it=(o.items||[]);const d=new Date(o.created_at);
+ const h=`<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>@page{size:80mm auto;margin:3mm}body{font-family:Tahoma,Arial;width:72mm;margin:0;color:#000;font-size:13px}h1{font-size:17px;text-align:center;margin:0 0 2px}.c{text-align:center}.no{font-size:30px;font-weight:900;text-align:center;border:2px solid #000;border-radius:6px;margin:6px 0;padding:4px}table{width:100%;border-collapse:collapse}td{padding:3px 0;vertical-align:top;border-bottom:1px dashed #999}td.q{width:28px;font-weight:700}td.p{text-align:left;white-space:nowrap}.t{font-size:18px;font-weight:900;display:flex;justify-content:space-between;margin-top:6px}.pay{text-align:center;font-weight:900;font-size:15px;margin:6px 0;padding:4px;background:#000;color:#fff}</style></head><body>
+ <h1>بصمة الاهتمام للاتصالات</h1><div class="c">طلب من جهاز الخدمة الذاتية</div><div class="no">${esc(o.order_no)}</div>
+ <div class="c">${d.toLocaleDateString("ar-SA")} — ${d.toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"})}</div><div class="c" dir="ltr">${esc(o.phone||"")}</div>
+ <table>${it.map(i=>`<tr><td class="q">${i.id?ar(i.qty)+"×":""}</td><td>${esc(i.name||"")}</td><td class="p">${ar(i.line??(i.price*i.qty))}</td></tr>`).join("")}</table>
+ ${+o.discount>0?`<div style="display:flex;justify-content:space-between;margin-top:4px"><span>الخصم</span><b>-${ar(o.discount)}</b></div>`:""}
+ <div class="t"><span>الإجمالي</span><span>${sar(o.total)}</span></div>
+ <div class="pay">${o.pay_method==="card"?"الدفع: شبكة":"الدفع: عند الكاشير"}</div><div class="c">جهّز الطلب وسلّمه للعميل بعد الدفع</div></body></html>`;
+ const f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0;left:-9999px";document.body.appendChild(f);
+ f.contentDocument.open();f.contentDocument.write(h);f.contentDocument.close();
+ setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),4000)},350)}
+async function apTick(){if(!apOn()||!PIN)return;let L;try{L=await api.orders(1)}catch(e){return}
+ const s=prSet();const nw=L.filter(o=>!s.has(o.order_no)&&(o.status||"new")!=="cancelled").reverse();
+ for(const o of nw){s.add(o.order_no);prSave(s);beep();printOrder(o);await new Promise(r=>setTimeout(r,2500))}
+ if(nw.length&&tab==="orders"&&$("adm").classList.contains("on")&&!document.activeElement.matches("#oFind"))renderAdm()}
+function apStart(){clearInterval(apT);if(apOn())apT=setInterval(apTick,8000)}
 async function renderAdm(){clearInterval(ordT);const B0=$("admBody");
  if(tab==="orders"){let L=[];try{L=await api.orders(2)}catch(e){B0.innerHTML=`<div class="cd">تعذر جلب الطلبات</div>`;return}
   const today=new Date().toDateString(),T=L.filter(o=>new Date(o.created_at).toDateString()===today),paid=T.filter(o=>o.status==="paid");
@@ -670,12 +690,16 @@ async function renderAdm(){clearInterval(ordT);const B0=$("admBody");
   B0.innerHTML=`<div class="kpis"><div class="kpi"><span>طلبات اليوم</span><b>${ar(T.length)}</b></div><div class="kpi"><span>بانتظار الدفع</span><b style="color:#b87300">${ar(T.filter(o=>(o.status||"new")==="new").length)}</b></div><div class="kpi"><span>مبيعات اليوم المدفوعة</span><b>${sar(paid.reduce((s,o)=>s+ +o.total,0))}</b></div><div class="kpi"><span>خصومات اليوم</span><b>${sar(paid.reduce((s,o)=>s+ +o.discount,0))}</b></div></div>
   <div class="cd"><h3>الطلبات <span class="seg" id="oSeg">${[["new","بانتظار الدفع"],["paid","مدفوعة"],["cancelled","ملغية"],["all","الكل"]].map(([k,l])=>`<button data-of="${k}" aria-pressed="${k===oFilter}">${l}</button>`).join("")}</span></h3>
   <p class="hint">الكاشير يمسح باركود الطلب من شاشة العميل أو يكتب رقمه هنا ويضغط «تم الدفع». تتحدث تلقائياً كل ٢٠ ثانية.</p>
+  <div class="fl" style="margin:8px 0;align-items:center;gap:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer"><input type="checkbox" id="apOn" ${apOn()?"checked":""} style="width:22px;height:22px"> 🖨️ طباعة الطلبات الجديدة تلقائياً على هذا الكمبيوتر</label><button class="sb" id="apTest">طباعة تجريبية</button><span class="hint" id="apMsg">${apOn()?"● الطباعة التلقائية شغالة — خلّ الصفحة مفتوحة":""}</span></div>
   <div class="fl" style="margin:8px 0"><input id="oFind" placeholder="ابحث برقم الطلب أو الجوال…"></div>
   <div class="tw"><table><thead><tr><th>رقم الطلب</th><th>الوقت</th><th>الجوال</th><th>المنتجات</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th></th></tr></thead><tbody id="oBody">${F.map(o=>`<tr data-no="${esc(o.order_no)} ${esc(o.phone)}"><td><b>${esc(o.order_no)}</b></td><td>${new Date(o.created_at).toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"})}</td><td dir="ltr">${esc(o.phone)}</td>
   <td style="font-size:13px">${(o.items||[]).filter(i=>i.id).map(i=>esc(i.name.slice(0,40))+" × "+ar(i.qty)).join("<br>")}${+o.discount>0?`<br><span style="color:var(--red)">خصم ${ar(o.discount)}</span>`:""}</td><td><b>${sar(o.total)}</b></td><td>${o.pay_method==="card"?"💳 شبكة":"🧾 كاشير"}</td>
   <td><span class="st ${esc(o.status||"new")}">${({new:"بانتظار",paid:"مدفوع",cancelled:"ملغي"})[o.status||"new"]||esc(o.status)}</span>${o.wa_status==="sent"?" <span title='وصلت الفاتورة'>✅📲</span>":o.wa_status==="failed"?" <span title='ما وصلت الواتساب'>⚠️</span>":""}</td>
-  <td style="white-space:nowrap">${(o.status||"new")==="new"?`<button class="sb gr" data-ost="paid" data-no2="${esc(o.order_no)}">تم الدفع</button> <button class="sb rd" data-ost="cancelled" data-no2="${esc(o.order_no)}">إلغاء</button>`:""}</td></tr>`).join("")||`<tr><td colspan="8" class="hint" style="text-align:center;padding:30px">ما فيه طلبات</td></tr>`}</tbody></table></div></div>`;
+  <td style="white-space:nowrap">${`<button class="sb" data-prn="${esc(o.order_no)}" title="طباعة">🖨️</button> `+((o.status||"new")==="new"?`<button class="sb gr" data-ost="paid" data-no2="${esc(o.order_no)}">تم الدفع</button> <button class="sb rd" data-ost="cancelled" data-no2="${esc(o.order_no)}">إلغاء</button>`:"")}</td></tr>`).join("")||`<tr><td colspan="8" class="hint" style="text-align:center;padding:30px">ما فيه طلبات</td></tr>`}</tbody></table></div></div>`;
   $("oFind").oninput=e=>{const v=e.target.value.trim();document.querySelectorAll("#oBody tr[data-no]").forEach(r=>r.style.display=!v||r.dataset.no.includes(v)?"":"none")};
+  $("apOn").onchange=async e=>{if(e.target.checked){try{const L2=await api.orders(2);const s=prSet();L2.forEach(o=>s.add(o.order_no));prSave(s)}catch(_){}ls.set("ks_autoprint",1);$("apMsg").textContent="● الطباعة التلقائية شغالة — خلّ الصفحة مفتوحة";beep();apStart()}else{ls.set("ks_autoprint",0);$("apMsg").textContent="";clearInterval(apT)}};
+  $("apTest").onclick=()=>printOrder({order_no:"TEST-001",created_at:new Date().toISOString(),phone:"05xxxxxxxx",items:[{id:"x",name:"منتج تجريبي",qty:1,line:49}],subtotal:49,discount:0,total:49,pay_method:"card"});
+  B0.querySelectorAll("[data-prn]").forEach(b=>b.onclick=()=>{const o=L.find(x=>x.order_no===b.dataset.prn);if(o)printOrder(o)});
   ordT=setInterval(()=>{if(tab==="orders"&&$("adm").classList.contains("on")&&!document.activeElement.matches("#oFind"))renderAdm()},20000);return}
  if(tab==="prods"){const L=(AD.p||[]).filter(p=>!pq||(p.name||"").includes(pq)||String(p.barcode||"").includes(pq)||(p.category||"").includes(pq)||(p.brand||"").toLowerCase().includes(pq.toLowerCase()));const per=40,pg=L.slice(ppage*per,ppage*per+per);
   B0.innerHTML=`<div class="cd"><h3>المنتجات <small class="hint">${ar(L.length)} منتج · المصدر: سلة (تتحدث يومياً تلقائياً)</small></h3>
@@ -759,6 +783,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
  }catch(err){bad(err)}});
 
 /* تشغيل */
+if(/cashier/.test(location.hash))setTimeout(openPin,600);
 load();setInterval(()=>{if(LIVE)rpc("ks_heartbeat",{p_kiosk:KIOSK,p_info:{branch:ls.get("ks_branch",""),products:P.length}}).catch(()=>{})},60000);
 window.__ks={calc,onScan,add,get cart(){return cart}};
 })();
