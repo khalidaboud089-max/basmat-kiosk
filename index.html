@@ -500,7 +500,7 @@ async function load(){
   }catch(e){
     const d=demoDB();P=d.products.filter(x=>x.active!==false);B=d.bundles.filter(x=>x.active);A=d.ads.filter(x=>x.active);O=d.offers.filter(x=>x.active);PUB=d.settings.public;COUP=d.settings.coupons||[];LIVE=false;
   }
-  $("demoTag").classList.toggle("hide",LIVE);
+  $("demoTag").classList.toggle("hide",LIVE);try{hoursTick()}catch(e){}
   const today=new Date().toISOString().slice(0,10);
   A=A.filter(x=>(!x.starts_at||x.starts_at<=today)&&(!x.ends_at||x.ends_at>=today));
   if(PUB.color)document.documentElement.style.setProperty("--brand",PUB.color);
@@ -908,7 +908,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1796857485";
+const BUILD="1796857696";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
@@ -917,11 +917,11 @@ function goFull(){const d=document,e=d.documentElement;if(d.fullscreenElement||d
  try{const p=(e.requestFullscreen||e.webkitRequestFullscreen).call(e,{navigationUI:"hide"});if(p&&p.catch)p.catch(()=>{})}catch(_){}}
 addEventListener("pointerdown",goFull,true);
 /* ساعات العمل: خارجها يتقفل الجهاز */
-const HRS=()=>({on:true,close:"00:30",open:"14:30",...(PUB.hours||{})});
+const HRS=()=>({on:false,close:"00:30",open:"14:30",...(PUB.hours||{})});
 const tm=s=>{const [h,m]=String(s||"0:0").split(":").map(Number);return h*60+(m||0)};
 const nowRiy=()=>{const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());return {txt:p,m:tm(p)}};
 const fmt12=s=>{let [h,m]=String(s).split(":").map(Number);const pm=h>=12;h=h%12||12;return `${h}:${String(m||0).padStart(2,"0")} ${pm?"م":"ص"}`};
-function isClosed(){const H=HRS();if(!H.on)return false;const c=tm(H.close),o=tm(H.open),m=nowRiy().m;if(c===o)return false;return c<o?(m>=c&&m<o):(m>=c||m<o)}
+function isClosed(){const H=HRS();if(!H.on||!LIVE)return false;const c=tm(H.close),o=tm(H.open),m=nowRiy().m;if(c===o)return false;return c<o?(m>=c&&m<o):(m>=c||m<o)}
 function hoursTick(){const ov=$("closedOv");if(!ov)return;const H=HRS();$("clOpen").textContent=fmt12(H.open);$("clClose").textContent=fmt12(H.close);$("clClk").textContent=nowRiy().txt;
  const cl=isClosed()&&!$("adm").classList.contains("on");
  if(cl&&ov.classList.contains("hide")){try{reset(true)}catch(e){}["pdOv","bnOv","helpOv","stillOv","cartOv","phOv","payOv","camOv"].forEach(i=>$(i)&&$(i).classList.remove("on"));}
