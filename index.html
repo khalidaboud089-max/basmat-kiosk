@@ -296,7 +296,7 @@ td .th{width:46px;height:46px;border-radius:10px;background:#f5f8fa;display:grid
 .tile.ph2,.tile:not(.hot){border:1.5px solid color-mix(in srgb,var(--ic,#1f5f7f) 35%,#fff);box-shadow:0 4px 12px rgba(15,61,86,.12);border-radius:18px}
 .tile.ph2 .pic{aspect-ratio:1/.85}
 .tile.ph2 .col{aspect-ratio:1/.85}
-.tile.ph2 .lb{background:var(--ic,var(--deep));color:#fff;padding:8px 10px 9px;position:relative}
+.tile.ph2 .lb{background:var(--ic,var(--deep));color:#fff;padding:8px 10px 9px;position:relative;flex:1;display:flex;flex-direction:column;justify-content:center}
 .tile.ph2 .lb b{font-size:calc(14px*var(--fs));line-height:1.25;padding-left:18px}
 .tile.ph2 .lb small{color:rgba(255,255,255,.82);font-size:calc(11.5px*var(--fs))}
 .tile.ph2 .lb::after{content:"‹";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:700;opacity:.9}
@@ -838,7 +838,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل ١٠ دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1796775232";
+const BUILD="1796775352";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
