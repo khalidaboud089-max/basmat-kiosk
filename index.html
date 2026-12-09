@@ -368,6 +368,19 @@ main{padding-bottom:150px}
 .dd summary{list-style:none;cursor:pointer}.dd summary::-webkit-details-marker{display:none}.dd u{font-size:12px;color:var(--mut);font-weight:500}
 .ln.d.s{font-size:13px;font-weight:500;padding-inline-start:10px}
 @media(max-width:900px){.ups.many{display:none!important}}
+
+.ss-pill{font-size:24px;font-weight:800;color:#fff;background:var(--deep);padding:10px 22px;border-radius:99px;box-shadow:0 6px 16px rgba(15,61,86,.25)}
+.ss-start.hi{animation:hiP 1s ease 3}@keyframes hiP{50%{transform:scale(1.06);box-shadow:0 0 0 14px rgba(233,176,43,.45)}}
+#welc{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);z-index:44;background:rgba(15,61,86,.94);color:#fff;font-size:30px;font-weight:800;padding:22px 34px;border-radius:26px;text-align:center;opacity:0;pointer-events:none;transition:.35s;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#welc.on{opacity:1;transform:translate(-50%,-50%) scale(1)}#welc small{display:block;font-size:18px;font-weight:600;color:var(--gold);margin-top:6px}
+
+/* زر رجوع ملوّن */
+#homeBtn{background:var(--gold);color:var(--deep);font-weight:800;border:0;box-shadow:0 3px 8px rgba(233,176,43,.35);padding:0 12px}
+#homeBtn svg{color:var(--deep)}
+/* بطاقات المنتجات: تباين أقوى */
+.p{border:2px solid color-mix(in srgb,var(--ic,#1f5f7f) 28%,#fff);box-shadow:0 6px 16px rgba(15,61,86,.14)}
+.p .im{background:radial-gradient(85% 85% at 50% 45%,#fff 0%,var(--icb,#eef3f6) 100%)}
+.p h3{font-weight:700}
 </style>
 </head>
 <body>
@@ -550,7 +563,7 @@ const SUBR={
  "ألعاب وبلايستيشن":[["أجهزة ويد تحكم","بلايستيشن 5 سليم|dualsense|يد تحكم|جهاز ألعاب"],["أشرطة ألعاب","لعبة|شريط"],["سكوشي","سكوشي"],["ألعاب أخرى","."]]};
 const SUBX={};for(const c in SUBR)SUBX[c]=SUBR[c].map(([n,r])=>[n,new RegExp(r,"i")]);
 function subOf(p){const R=SUBX[p.category];if(!R)return"";const s=(p.name||"")+" "+(p.brand||"");for(const [n,r] of R)if(r.test(s))return n;return""}
-function renderSubs(){const el=$("subs");el.setAttribute("style",catCol(cat));if(view!=="list"||q||!SUBX[cat]){el.innerHTML="";return}
+function renderSubs(){const el=$("subs");el.setAttribute("style",catCol(cat));$("grid").setAttribute("style",SUBX[cat]||CC[cat]?catCol(cat):"");if(view!=="list"||q||!SUBX[cat]){el.innerHTML="";return}
  const ps=P.filter(p=>p.category===cat),g={};ps.forEach(p=>{const s=subOf(p);if(s)(g[s]=g[s]||[]).push(p)});
  const ks=SUBX[cat].map(x=>x[0]).filter(k=>g[k]&&g[k].length);if(ks.length<2){el.innerHTML="";return}
  const th=p=>p&&p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:catIc(cat);
@@ -706,7 +719,7 @@ function onScan(code){if(/^BSM-STAFF/i.test(code)){openPin();return}if(isClosed(
 
 /* المسح بكاميرا الجهاز (إذا ما فيه قارئ) */
 let camS=null,camT=null;
-async function openCam(){if(!("BarcodeDetector" in window)){toast("استخدم القارئ اللي تحت الشاشة ▥");return}
+async function openCam(){try{wcStop()}catch(e){}if(!("BarcodeDetector" in window)){toast("استخدم القارئ اللي تحت الشاشة ▥");return}
   $("camOv").classList.add("on");try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});const v=$("camV");v.srcObject=camS;await v.play();
    const det=new BarcodeDetector();const loop=async()=>{if(!camS)return;try{const r=await det.detect(v);if(r.length){const raw=r[0].rawValue;closeCam();onScan(raw);return}}catch(e){}camT=setTimeout(loop,250)};loop()}
   catch(e){closeCam();toast("ما قدرنا نفتح الكاميرا — استخدم القارئ ▥")}}
@@ -851,6 +864,7 @@ async function renderAdm(){clearInterval(ordT);const B0=$("admBody");
   <div class="cd"><h3>الشاشة</h3><div class="fr"><label class="fl">اسم المتجر<input id="sName" value="${esc(pb.storeName||"")}"></label><label class="fl">الرجوع لشاشة العروض بعد (ثانية) بدون لمس — 120 = دقيقتين<input type="number" id="sIdle" value="${pb.idleSeconds||120}"></label><label class="fl">مدة كل إعلان (ثانية)<input type="number" id="sAd" value="${pb.adSeconds||7}"></label><label class="fl">اللون الرئيسي<input type="color" id="sCol" value="${esc(pb.color||"#1f5f7f")}" style="padding:2px"></label><label class="fl">رابط الشعار<input id="sLogo" dir="ltr" value="${esc(pb.logo||"")}"></label></div>
   <div style="display:flex;gap:16px;margin-top:10px;flex-wrap:wrap"><label class="sw"><input type="checkbox" id="pCard" ${(pb.payOptions||[]).includes("card")?"checked":""}>الدفع بالشبكة</label><label class="sw"><input type="checkbox" id="pCash" ${(pb.payOptions||[]).includes("cashier")?"checked":""}>الدفع عند الكاشير</label></div>
   <label class="fl" style="margin-top:10px">رسالة الشكر في شاشة العميل<input id="sThx" value="${esc(pb.thanks||"")}"></label></div>
+  <div class="cd"><h3>الترحيب بالكاميرا</h3><p class="hint">لما يوقف أحد قدام الجهاز وهو على شاشة العروض، يرحّب فيه بصوت ويفتح شاشة الطلب. الكاميرا الأمامية فقط، بدون تصوير أو تسجيل.</p><div class="fr"><label class="fl" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="wOn" ${(pb.welcome||{}).on===false?"":"checked"} style="width:22px;height:22px"> تفعيل الترحيب</label><label class="fl" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="wAuto" ${(pb.welcome||{}).auto===false?"":"checked"} style="width:22px;height:22px"> يفتح شاشة الطلب بعد الترحيب</label></div><div class="fr"><label class="fl">جملة الترحيب<input id="wTxt" value="${esc((pb.welcome||{}).text||"هلا والله! اطلب وادفع بنفسك")}"></label><label class="fl">لا يكرر الترحيب قبل (ثانية)<input type="number" id="wCd" value="${(pb.welcome||{}).cooldown||60}"></label></div><label class="fl">رابط ملف صوت جاهز (اختياري — بدل الصوت الآلي)<input id="wAud" dir="ltr" value="${esc((pb.welcome||{}).audio||"")}"></label><button class="sb" id="wTest" style="margin-top:8px">🔊 جرّب الصوت</button></div>
   <div class="cd"><h3>ساعات العمل</h3><p class="hint">خارج هذي الساعات يتقفل الجهاز ويطلع شاشة «مغلق». الموظف يقدر يفتح اللوحة بالضغط ٥ مرات على الشعار.</p><div class="fr"><label class="fl" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="hOn" ${(pb.hours||{}).on===false?"":"checked"} style="width:22px;height:22px"> تفعيل القفل</label><label class="fl">يتقفل الساعة<input type="time" id="hClose" value="${esc((pb.hours||{}).close||"00:30")}"></label><label class="fl">يفتح الساعة<input type="time" id="hOpen" value="${esc((pb.hours||{}).open||"14:30")}"></label></div></div>
   <div class="cd"><h3>رسالة الواتساب</h3><label class="sw"><input type="checkbox" id="wOn" ${W.enabled!==false?"checked":""}>إرسال الفاتورة على الواتساب</label><label class="fl" style="margin-top:10px">نص الرسالة — المتغيرات: {رقم_الطلب} {المنتجات} {الإجمالي} {الخصم}<textarea id="wMsg">${esc(W.message||"")}</textarea></label></div>
   <button class="btn" id="setSave" style="height:56px">حفظ كل الإعدادات</button>
@@ -890,7 +904,8 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
  if("adel" in d){const id=t.closest("[data-aid]").dataset.aid;await api.del("ks_ads",id);AD.a=AD.a.filter(x=>x.id!==id);ok("انحذف");renderAdm();return}
  if(t.id==="cAdd"){(AD.s.coupons=AD.s.coupons||[]).push({code:"BASMA"+((AD.s.coupons.length||0)+1),type:"pct",v:10,on:true});renderAdm();return}
  if(d.cdel!=null){AD.s.coupons.splice(+d.cdel,1);renderAdm();return}
- if(t.id==="setSave"){const pb={...(AD.s.public||{}),storeName:$("sName").value,idleSeconds:Math.max(60,+$("sIdle").value||120),adSeconds:Math.max(3,+$("sAd").value||7),color:$("sCol").value,logo:$("sLogo").value.trim(),thanks:$("sThx").value,hours:{on:$("hOn").checked,close:$("hClose").value||"00:30",open:$("hOpen").value||"14:30"},
+ if(t.id==="wTest"){const tx=$("wTxt").value.trim()||"هلا والله! اطلب وادفع بنفسك",au=$("wAud").value.trim();if(au){new Audio(au).play().catch(()=>sayAr(tx))}else sayAr(tx);return}
+ if(t.id==="setSave"){const pb={...(AD.s.public||{}),storeName:$("sName").value,idleSeconds:Math.max(60,+$("sIdle").value||120),adSeconds:Math.max(3,+$("sAd").value||7),color:$("sCol").value,logo:$("sLogo").value.trim(),thanks:$("sThx").value,welcome:{on:$("wOn").checked,auto:$("wAuto").checked,text:$("wTxt").value.trim()||"هلا والله! اطلب وادفع بنفسك",cooldown:Math.max(15,+$("wCd").value||60),audio:$("wAud").value.trim()},hours:{on:$("hOn").checked,close:$("hClose").value||"00:30",open:$("hOpen").value||"14:30"},
    payOptions:[$("pCard").checked&&"card",$("pCash").checked&&"cashier"].filter(Boolean),threshold:{on:$("tOn").checked,min:+$("tMin").value||0,pct:+$("tPct").value||0}};
    if(!pb.payOptions.length)return toast("لازم طريقة دفع وحدة على الأقل");
    const C=[...document.querySelectorAll("[data-ci]")].map(r=>({code:r.querySelector("[data-k=code]").value.trim().toUpperCase(),type:r.querySelector("[data-k=type]").value,v:+r.querySelector("[data-k=v]").value||0,on:r.querySelector("[data-k=on]").checked})).filter(c=>c.code);
@@ -908,7 +923,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1796857696";
+const BUILD="1796858450";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
@@ -929,6 +944,29 @@ function hoursTick(){const ov=$("closedOv");if(!ov)return;const H=HRS();$("clOpe
  ov.classList.toggle("hide",!cl)}
 setInterval(hoursTick,20000);setTimeout(hoursTick,800);
 {let tp=[];document.addEventListener("click",e=>{if(!e.target.closest("#clLogo"))return;const n=Date.now();tp=tp.filter(x=>n-x<3000);tp.push(n);if(tp.length>=5){tp=[];openPin()}})}
+/* ===== الترحيب بالكاميرا الأمامية ===== */
+const WC=()=>({on:true,text:"هلا والله! اطلب وادفع بنفسك",cooldown:60,auto:true,...(PUB.welcome||{})});
+let wStream=null,wTimer=null,wPrev=null,wHits=0,wLast=0,wFD=null,wBusy=false;
+function attractOn(){return !$("attract").classList.contains("hide")&&$("closedOv").classList.contains("hide")&&!$("adm").classList.contains("on")&&!document.querySelector(".ov.on")}
+async function wcStart(){if(wStream||!WC().on||!LIVE||!navigator.mediaDevices)return;
+ try{wStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:320},height:{ideal:240},frameRate:{ideal:10}},audio:false});const v=$("wcam");v.srcObject=wStream;await v.play().catch(()=>{});
+  if("FaceDetector" in window){try{wFD=new FaceDetector({fastMode:true,maxDetectedFaces:1})}catch(e){wFD=null}}
+  wPrev=null;wHits=0;clearInterval(wTimer);wTimer=setInterval(wcTick,300)}catch(e){wStream=null}}
+function wcStop(){clearInterval(wTimer);wTimer=null;if(wStream){wStream.getTracks().forEach(t=>t.stop());wStream=null}wPrev=null;wHits=0}
+const wCv=document.createElement("canvas");wCv.width=64;wCv.height=48;const wCx=wCv.getContext("2d",{willReadFrequently:true});
+async function wcTick(){if(wBusy)return;const v=$("wcam");if(!attractOn()||!v.videoWidth)return;if(Date.now()-wLast<WC().cooldown*1000)return;wBusy=true;
+ try{let seen=false;
+  if(wFD){const f=await wFD.detect(v).catch(()=>null);if(f){seen=f.some(x=>x.boundingBox.width>v.videoWidth*.14)}else wFD=null}
+  if(!wFD){wCx.drawImage(v,0,0,64,48);const d=wCx.getImageData(0,0,64,48).data,g=new Uint8Array(3072);for(let i=0,j=0;i<d.length;i+=4,j++)g[j]=(d[i]*3+d[i+1]*6+d[i+2])/10;
+   if(wPrev){let ch=0;for(let j=0;j<3072;j++)if(Math.abs(g[j]-wPrev[j])>28)ch++;seen=ch>3072*.07}wPrev=g}
+  wHits=seen?wHits+1:Math.max(0,wHits-1);
+  if(wHits>=(wFD?2:4)){wHits=0;wLast=Date.now();welcome()}}finally{wBusy=false}}
+function sayAr(txt){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="ar-SA";u.rate=.95;u.pitch=1.05;const vs=s.getVoices();const vv=vs.find(x=>/^ar[-_]SA/i.test(x.lang))||vs.find(x=>/^ar/i.test(x.lang));if(vv)u.voice=vv;s.speak(u)}catch(e){}}
+function welcome(){const W=WC();if(W.audio){try{const a=new Audio(W.audio);a.play().catch(()=>sayAr(W.text))}catch(e){sayAr(W.text)}}else sayAr(W.text);
+ const parts=String(W.text).split(/[!،,.؟]/).map(s=>s.trim()).filter(Boolean);$("welc").innerHTML=`${esc(parts[0]||"هلا والله")} 👋${parts[1]?`<small>${esc(parts.slice(1).join(" "))}</small>`:""}`;$("welc").classList.add("on");$("ssStart").classList.add("hi");
+ setTimeout(()=>{$("welc").classList.remove("on");$("ssStart").classList.remove("hi");if(W.auto&&attractOn()){$("attract").classList.add("hide");goHome();scrollTo(0,0);wake()}},2600)}
+setInterval(()=>{if(attractOn())wcStart();else if(wStream&&$("attract").classList.contains("hide"))wcStop()},1500);
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 function fitTab(){const w=innerWidth,h=innerHeight,de=document.documentElement;if(document.body.classList.contains("adm-on")||w<600||w>h){de.style.zoom="";return}de.style.zoom=Math.max(1,Math.min(w/440,h/860)).toFixed(3)}
 addEventListener("resize",()=>{document.documentElement.style.zoom="";requestAnimationFrame(fitTab)});fitTab();
 load();setInterval(()=>{if(LIVE)rpc("ks_heartbeat",{p_kiosk:KIOSK,p_info:{branch:ls.get("ks_branch",""),products:P.length}}).catch(()=>{})},60000);
@@ -937,5 +975,6 @@ window.__ks={calc,onScan,add,get cart(){return cart}};
 </script>
 <div id="closedOv" class="hide" aria-live="polite"><div class="cl-in"><button id="clLogo" class="cl-lg" aria-label="بصمة الاهتمام"><img id="clLogoImg" alt=""></button>
 <h1>الخدمة الذاتية مغلقة الآن</h1><p>نستقبل طلباتكم يومياً<br>من <b id="clOpen">2:30 م</b> إلى <b id="clClose">12:30 ص</b></p><div class="cl-clk" id="clClk"></div></div></div>
+<div id="welc">هلا والله 👋<small>اطلب وادفع بنفسك</small></div><video id="wcam" playsinline muted style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0"></video>
 </body>
 </html>
