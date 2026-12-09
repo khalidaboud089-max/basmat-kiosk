@@ -923,7 +923,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1796858450";
+const BUILD="1796858583";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
@@ -948,7 +948,7 @@ setInterval(hoursTick,20000);setTimeout(hoursTick,800);
 const WC=()=>({on:true,text:"هلا والله! اطلب وادفع بنفسك",cooldown:60,auto:true,...(PUB.welcome||{})});
 let wStream=null,wTimer=null,wPrev=null,wHits=0,wLast=0,wFD=null,wBusy=false;
 function attractOn(){return !$("attract").classList.contains("hide")&&$("closedOv").classList.contains("hide")&&!$("adm").classList.contains("on")&&!document.querySelector(".ov.on")}
-async function wcStart(){if(wStream||!WC().on||!LIVE||!navigator.mediaDevices)return;
+async function wcStart(){if(wStream||!WC().on||!LIVE||!navigator.mediaDevices||/cashier/.test(location.hash)||innerWidth>innerHeight)return;
  try{wStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:320},height:{ideal:240},frameRate:{ideal:10}},audio:false});const v=$("wcam");v.srcObject=wStream;await v.play().catch(()=>{});
   if("FaceDetector" in window){try{wFD=new FaceDetector({fastMode:true,maxDetectedFaces:1})}catch(e){wFD=null}}
   wPrev=null;wHits=0;clearInterval(wTimer);wTimer=setInterval(wcTick,300)}catch(e){wStream=null}}
