@@ -269,6 +269,19 @@ td .th{width:46px;height:46px;border-radius:10px;background:#f5f8fa;display:grid
 .tw{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:14px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{height:40px;padding:0 14px;border-radius:99px;background:var(--bg);font-weight:600;color:var(--deep)}.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
 
+
+/* هيدر مضغوط */
+.top{padding:max(6px,env(safe-area-inset-top)) 12px 8px;gap:6px}
+.tr{gap:8px;min-height:44px}
+.tr .lg{width:102px;height:44px}.tr .lg img{width:112px;top:-25px;left:-5px}
+.tr .tt small{display:none}
+.tr .tt b{font-size:calc(17px*var(--fs))}
+.hb{height:40px;min-width:40px;padding:0 10px;border-radius:12px;font-size:calc(13px*var(--fs))}
+.hb svg{width:19px;height:19px}
+.search{height:42px;border-radius:12px;padding:0 12px}
+.search svg{width:19px;height:19px}
+.search input{font-size:calc(16px*var(--fs))}
+#scanTip{display:none}
 </style>
 </head>
 <body>
@@ -786,7 +799,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل ١٠ دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1796774071";
+const BUILD="1796774579";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
