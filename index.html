@@ -385,6 +385,8 @@ main{padding-bottom:150px}
 .capn{background:var(--gold-s);color:#7a5000;border-radius:16px;padding:14px 16px;font-weight:800;font-size:calc(16px*var(--fs));line-height:1.6;margin-bottom:10px;text-align:center}
 
 
+.xf{position:fixed;top:14px;left:14px;z-index:60;display:flex;align-items:center;gap:6px;background:#fff;color:var(--deep);border-radius:16px;padding:10px 16px;font-size:22px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid #dde7ee}.xf span{font-size:16px}
+#pd>.x{display:none}
 /* تجميع البي سي */
 .pcb{grid-column:1/-1;display:flex;flex-direction:column;gap:12px}
 .pch{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.pch::-webkit-scrollbar{display:none}
@@ -404,6 +406,9 @@ main{padding-bottom:150px}
 .pcs ul{list-style:none;margin:0;padding:0}.pcs li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #e4e0f5;font-size:14.5px;font-weight:600}.pcs li small{color:var(--mut)}.pcs li b{white-space:nowrap;color:var(--deep)}
 .pcs .tt{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:800;font-size:18px}.pcs .tt b{color:#5b3fd1;font-size:24px}
 .pcs .ms{color:#b4232f!important}.pcs .ac{display:flex;gap:8px;margin-top:10px}.pcs .ac button{flex:1;border-radius:14px;padding:14px;font-weight:800;font-size:16px;background:#1a9b5a;color:#fff}.pcs .ac button:disabled{opacity:.4}.pcs .ac .rs{flex:0 0 auto;background:#f2f2f2;color:var(--mut)}
+.pcs li{align-items:center}.pcs li .rx{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:#fde8ea;color:#b4232f;font-weight:900;font-size:15px}
+.pcw{margin-top:10px;background:#fff6e0;border:2px solid #f0c04a;border-radius:16px;padding:12px 14px;color:#7a5000}.pcw b{display:block;margin-bottom:4px}.pcw ul{list-style:none;margin:0;padding:0}.pcw li{border:0!important;padding:4px 0!important;display:flex;justify-content:space-between;align-items:center;font-weight:700}.pcw li small{color:#9a6a00;font-weight:600}
+.pcw li button{background:#5b3fd1;color:#fff;border-radius:10px;padding:6px 12px;font-weight:800;font-size:13px}.pcw.hot{border-color:#e0533f;background:#fff0ec}.pcw p{margin:8px 0 0!important;color:#7a2a00!important;font-weight:800!important}.pcw .ac button{background:#e0533f}.pcw .ac .rs{background:#5b3fd1;color:#fff}
 .pcban{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#5b3fd1,#7d5df0);color:#fff;border-radius:20px;padding:14px 18px;text-align:right;box-shadow:0 8px 20px rgba(91,63,209,.3)}
 .pcban>span{font-size:34px}.pcban b{flex:1;font-size:calc(20px*var(--fs));display:flex;flex-direction:column}.pcban b small{font-size:13.5px;font-weight:600;opacity:.9}.pcban i{font-style:normal;background:#fff;color:#5b3fd1;border-radius:12px;padding:8px 14px;font-weight:800}
 /* اختيار الجهاز للجرابات */
@@ -461,7 +466,7 @@ main{padding-bottom:150px}
 </footer>
 
 <!-- تفاصيل المنتج -->
-<div class="ov" id="pdOv"><div class="box pd" id="pd"></div></div>
+<div class="ov" id="pdOv"><button class="xf" data-close="pdOv" aria-label="إغلاق">✕ <span>رجوع</span></button><div class="box pd" id="pd"></div></div>
 <!-- عرض الربط -->
 <div class="ov" id="bnOv"><div class="box" id="bn"></div></div>
 <!-- السلة -->
@@ -666,6 +671,8 @@ function pcOk(k,p){const i=pcInfo(p),kx=pcIx(k),g=kk=>pcIx(kk)<kx?pcSel(kk):null
  return true}
 const pcAll=k=>P.filter(p=>pcType(p)===k&&p.active!==false);
 function pcReq(k){const c=pcSel("cpu");if(k==="gpu")return !!(c&&!pcInfo(c).igpu);if(k==="cool")return !!(c&&pcInfo(c).tray);if(k==="fan")return false;if(k==="ram")return pcAll("ram").some(p=>pcOk("ram",p));return true}
+let pcWarn=false;
+function pcEss(k){const c=pcSel("cpu");if(k==="gpu")return !!(c&&!pcInfo(c).igpu);if(k==="cool")return !!(c&&pcInfo(c).tray);return k!=="fan"}
 function pcFix(keep){let ch=1;while(ch){ch=0;PC_.forEach(([k])=>{if(k==="fan"||k===keep)return;const p=pcSel(k);if(p&&!pcOk(k,p)){delete PCS[k];ch=1}})}}
 function pcTot(){let t=0;PC_.forEach(([k])=>{if(k==="fan")(PCS.fan||[]).forEach(id=>{const p=byId(id);if(p)t+=+effP(p)});else{const p=pcSel(k);if(p)t+=+effP(p)}});return t}
 const effP=p=>{const x=pctOf(p);return x?Math.round(p.price*(100-x))/100:+p.price};
@@ -674,19 +681,20 @@ function renderPC(){const [k,lb,ic]=PC_[pcStep],all=pcAll(k),ok=all.filter(p=>pc
  const why={cpu:"",mb:"نعرض بس اللوحات اللي تركب على معالجك",ram:"نعرض بس الرام اللي تدعمه لوحتك",gpu:"",ssd:"",cool:"نعرض بس المبردات اللي تكفي حرارة معالجك",psu:`يحتاج جهازك باور ${ar(pcNeedW())} واط أو أكثر`,case:"نعرض بس الكيسات اللي تدخل فيها لوحتك",fan:"مراوح وكيابل إضاءة — اختيارية"}[k];
  const sel=k==="fan"?new Set(PCS.fan||[]):new Set(PCS[k]?[PCS[k]]:[]);
  const items=ok.length?ok.map(p=>{const pr=effP(p),on=sel.has(p.id);return `<button class="pcp${on?" on":""}" data-pcp="${esc(p.id)}"><span class="t">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:I.pc}</span><b>${esc((p.name||"").split("|").pop().split("—")[0].trim()||p.name)}</b><small dir="ltr">${esc((p.name||"").split(/[|—]/)[0].trim())}</small><em>${sar(pr)}${pr<+p.price?` <s>${sar(p.price)}</s>`:""}</em>${on?`<i class="ck">✓ مختار</i>`:""}</button>`}).join(""):`<div class="empty">ما فيه ${lb} متوافق متوفر حالياً — اسأل الموظف ونجيبه لك</div>`;
- const miss=PC_.filter(([kk])=>kk!=="fan"&&pcReq(kk)&&!PCS[kk]).map(x=>x[1]);
- const list=PC_.filter(([kk])=>kk==="fan"?(PCS.fan||[]).length:PCS[kk]).map(([kk,l])=>kk==="fan"?(PCS.fan||[]).map(id=>byId(id)).filter(Boolean).map(p=>`<li><span>${esc((p.name||"").split("|").pop().trim())}</span><b>${sar(effP(p))}</b></li>`).join(""):`<li><span><small>${l}:</small> ${esc((pcSel(kk).name||"").split("|").pop().split("—")[0].trim())}</span><b>${sar(effP(pcSel(kk)))}</b></li>`).join("");
+ const miss=PC_.filter(([kk])=>kk!=="fan"&&pcEss(kk)&&!PCS[kk]).map(([kk,l])=>({k:kk,l,na:!pcAll(kk).some(p=>pcOk(kk,p))}));
+ const list=PC_.filter(([kk])=>kk==="fan"?(PCS.fan||[]).length:PCS[kk]).map(([kk,l])=>kk==="fan"?(PCS.fan||[]).map(id=>byId(id)).filter(Boolean).map(p=>`<li><span>${esc((p.name||"").split("|").pop().trim())}</span><b>${sar(effP(p))}</b><button class="rx" data-pcxf="${esc(p.id)}" aria-label="حذف">✕</button></li>`).join(""):`<li><span><small>${l}:</small> ${esc((pcSel(kk).name||"").split("|").pop().split("—")[0].trim())}</span><b>${sar(effP(pcSel(kk)))}</b><button class="rx" data-pcx="${kk}" aria-label="حذف">✕</button></li>`).join("");
  return `<div class="pcb"><div class="pch">${chips}</div>
  <div class="pct"><h3>${ic} ${pcStep+1}. اختر ${lb}${req?"":` <small>(اختياري)</small>`}</h3>${why?`<p>${why}</p>`:""}${hid>0?`<p class="hd">🚫 أخفينا ${ar(hid)} قطعة ما تتوافق مع اختياراتك</p>`:""}</div>
  <div class="pcg">${items}</div>
  <div class="pcn">${pcStep>0?`<button data-pcs="${pcStep-1}" class="bk">→ السابق</button>`:"<span></span>"}${pcStep<PC_.length-1?`<button data-pcs="${pcStep+1}" class="nx">${PCS[k]||(k==="fan"&&(PCS.fan||[]).length)?"التالي":req&&ok.length?"تخطي":"التالي"} ←</button>`:""}</div>
  <div class="pcs"><h4>🛠️ تجميعتك</h4>${list?`<ul>${list}</ul>`:`<p>ما اخترت شي للحين — ابدأ بالمعالج</p>`}
  <div class="tt"><span>الإجمالي</span><b>${sar(pcTot())}</b></div>
- ${miss.length?`<p class="ms">باقي: ${miss.join("، ")}</p>`:""}
- <div class="ac"><button data-pcadd ${list&&!miss.length?"":"disabled"}>أضف التجميعة كاملة للسلة</button>${list?`<button data-pcrst class="rs">ابدأ من جديد</button>`:""}</div></div></div>`}
+ ${list&&miss.length?`<div class="pcw${pcWarn?" hot":""}"><b>⚠️ انتبه — الجهاز ما يشتغل بدون:</b><ul>${miss.map(m=>`<li>${m.l}${m.na?` <small>— غير متوفر حالياً، اطلبه من الموظف</small>`:` <button data-pcs="${pcIx(m.k)}">اختر ←</button>`}</li>`).join("")}</ul>${pcWarn?`<p>متأكد تبي تضيف التجميعة بدونها؟</p><div class="ac"><button data-pcadd2>إيه، أضفها كذا</button><button data-pcs="${pcIx(miss.find(m=>!m.na)?.k||miss[0].k)}" class="rs">أكمل الناقص</button></div>`:""}</div>`:""}
+ <div class="ac"><button data-pcadd ${list?"":"disabled"}>${miss.length?"أضف المختار للسلة":"أضف التجميعة كاملة للسلة"}</button>${list?`<button data-pcrst class="rs">ابدأ من جديد</button>`:""}</div></div></div>`}
 function pcPick(id){const [k]=PC_[pcStep];if(k==="fan"){const s=new Set(PCS.fan||[]);s.has(id)?s.delete(id):s.add(id);PCS.fan=[...s];renderGrid();return}
  if(PCS[k]===id){delete PCS[k];renderGrid();return}PCS[k]=id;pcFix(k);if(pcStep<PC_.length-1)pcStep++;renderGrid();$("main").scrollTop=0}
-function pcAdd(){const ids=[];PC_.forEach(([k])=>{if(k==="fan")ids.push(...(PCS.fan||[]));else if(PCS[k])ids.push(PCS[k])});ids.forEach(id=>add(id,1,true));renderAll();toast("🛠️ انضافت التجميعة كاملة لطلبك");PCS={};pcStep=0;renderGrid()}
+function pcTryAdd(){const miss=PC_.some(([kk])=>kk!=="fan"&&pcEss(kk)&&!PCS[kk]);if(miss&&!pcWarn){pcWarn=true;renderGrid();setTimeout(()=>document.querySelector(".pcw")?.scrollIntoView({block:"center"}),0);return}pcAdd()}
+function pcAdd(){pcWarn=false;const ids=[];PC_.forEach(([k])=>{if(k==="fan")ids.push(...(PCS.fan||[]));else if(PCS[k])ids.push(PCS[k])});ids.forEach(id=>add(id,1,true));renderAll();toast("🛠️ انضافت التجميعة كاملة لطلبك");PCS={};pcStep=0;renderGrid()}
 
 function goBack(){if(cat==="__pc"&&!q&&pcStep>0){pcStep--;renderGrid();$("main").scrollTop=0;return}if(cat==="__cases"&&!q&&(cModel||cBrand)){if(cModel)cModel="";else cBrand="";renderGrid();$("main").scrollTop=0;return}if(sub){sub="";renderGrid();$("main").scrollTop=0;return}if(q){q="";$("q").value="";if(cat==="all"&&!goBack.c){goHome();return}renderGrid();return}goHome()}
 function buildCats(){CATS=[...new Set(P.map(p=>p.category).filter(Boolean))].sort((a,b)=>((ORDER.indexOf(a)+99)%99)-((ORDER.indexOf(b)+99)%99));
@@ -736,7 +744,7 @@ function openPd(id){const p=byId(id);if(!p)return;pdId=id;pdQ=1;const o=pctOf(p)
   <div><span class="now">${sar(unit(p))}</span>${was?` <del style="display:inline">${sar(was)}</del>`:""}</div>
   ${b?`<div class="note">${esc(b.title)} — ${esc(bogoLbl(b))}</div>`:""}${o?`<div class="note">${esc(o.title)}</div>`:""}${bn?`<div class="note">🎁 ${esc(bn.title)}</div>`:""}
   ${p.qty!=null&&p.qty>0&&p.qty<=3?`<div style="color:var(--red);font-weight:600">باقي ${ar(p.qty)} قطع فقط</div>`:""}
-  <div style="display:flex;gap:10px;align-items:center;margin-top:auto">${so?`<div class="btn rd" style="display:grid;place-items:center">نفدت الكمية</div>`:`<div class="qty"><button data-pq="1">+</button><span id="pdq">1</span><button data-pq="-1">−</button></div><button class="btn" data-pdadd>أضف للطلب</button>`}</div></div>`;
+  <div style="display:flex;gap:10px;align-items:center;margin-top:auto">${so?`<div class="btn rd" style="display:grid;place-items:center">نفدت الكمية</div>`:`<div class="qty"><button data-pq="1">+</button><span id="pdq">1</span><button data-pq="-1">−</button></div><button class="btn" data-pdadd>أضف للطلب</button>`}</div><button class="btn gh" data-close="pdOv" style="margin-top:6px;background:#eef3f6;color:var(--deep)">→ رجوع للمنتجات</button></div>`;
   $("pdOv").classList.add("on")}
 const COMP={"جوالات وتابلت":["إكسسوارات","شواحن وكيابل","سماعات"],"إكسسوارات":["شواحن وكيابل"],"شواحن وكيابل":["إكسسوارات","شواحن وكيابل"],"سماعات":["شواحن وكيابل"],"ساعات ذكية":["شواحن وكيابل"],"ألعاب وبلايستيشن":["سماعات"],"كمبيوتر وجيمنج":["كمبيوتر وجيمنج"]};
 function ups(c){if(!c.lines.length)return[];const W=[];c.lines.forEach(l=>{const bn=bundleFor(l.p.id);if(bn&&!cart[bn.offer_id])W.unshift("#"+bn.offer_id);(COMP[l.p.category]||[]).forEach(x=>{if(!W.includes(x))W.push(x)})});
@@ -852,16 +860,20 @@ async function openCam(){try{wcStop()}catch(e){}if(!("BarcodeDetector" in window
 function closeCam(){clearTimeout(camT);if(camS){camS.getTracks().forEach(t=>t.stop());camS=null}$("camOv").classList.remove("on")}
 
 /* الأحداث */
+document.addEventListener("click",e=>{if(e.target.id==="pdOv"||e.target.id==="helpOv"){e.target.classList.remove("on");return}});
 document.addEventListener("click",e=>{const t=e.target.closest("button,[data-open]");if(!t)return;const d=t.dataset;
   if(d.add){e.stopPropagation();add(d.add);return}
   if(d.close){$(d.close).classList.remove("on");return}
   if(d.open){openPd(d.open);return}
   if(d.c){q="";$("q").value="";showList(d.c);return}
   if(d.cb){cBrand=d.cb;cModel="";renderGrid();$("main").scrollTop=0;return}
-  if(d.pcs!=null){pcStep=+d.pcs;renderGrid();$("main").scrollTop=0;return}
+  if(d.pcs!=null){pcWarn=false;pcStep=+d.pcs;renderGrid();$("main").scrollTop=0;return}
   if(d.pcp){pcPick(d.pcp);return}
-  if("pcadd" in d){pcAdd();return}
-  if("pcrst" in d){PCS={};pcStep=0;renderGrid();return}
+  if("pcadd" in d){pcTryAdd();return}
+  if("pcadd2" in d){pcAdd();return}
+  if(d.pcx){delete PCS[d.pcx];pcWarn=false;renderGrid();toast("انشالت القطعة من التجميعة");return}
+  if(d.pcxf){PCS.fan=(PCS.fan||[]).filter(x=>x!==d.pcxf);renderGrid();return}
+  if("pcrst" in d){PCS={};pcStep=0;pcWarn=false;renderGrid();return}
   if(d.cm){cModel=d.cm;renderGrid();$("main").scrollTop=0;return}
   if("cchg" in d){cModel="";renderGrid();$("main").scrollTop=0;return}
   if(d.act){if(d.act==="help")$("helpOv").classList.add("on");else if(d.act==="scan")openCam();else if(d.act==="ss")showAttract();else{const b=document.documentElement.style.getPropertyValue("--fs")==="1.18";document.documentElement.style.setProperty("--fs",b?"1":"1.18");$("bigL").textContent=b?"تكبير الخط":"تصغير الخط"}return}
@@ -1056,7 +1068,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1796866150";
+const BUILD="1796866880";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
