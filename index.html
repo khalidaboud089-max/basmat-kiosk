@@ -384,6 +384,28 @@ main{padding-bottom:150px}
 
 .capn{background:var(--gold-s);color:#7a5000;border-radius:16px;padding:14px 16px;font-weight:800;font-size:calc(16px*var(--fs));line-height:1.6;margin-bottom:10px;text-align:center}
 
+
+/* تجميع البي سي */
+.pcb{grid-column:1/-1;display:flex;flex-direction:column;gap:12px}
+.pch{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.pch::-webkit-scrollbar{display:none}
+.pch button{flex:0 0 auto;min-width:96px;border-radius:16px;background:#fff;border:2px solid #dcd6f5;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;color:var(--deep);font-size:13.5px}
+.pch button i{font-style:normal;font-size:20px}.pch button em{font-style:normal;font-size:12px;color:#5b3fd1}
+.pch button.ok{background:#ece8fb;border-color:#b9acef}.pch button.ok i{color:#1a9b5a}.pch button.on{background:#5b3fd1;border-color:#5b3fd1;color:#fff}.pch button.on em{color:#fff}
+.pct h3{margin:0;font-size:calc(22px*var(--fs));color:var(--deep)}.pct h3 small{font-size:14px;color:var(--mut)}.pct p{margin:4px 0 0;color:var(--mut);font-weight:600;font-size:14.5px}.pct p.hd{color:#b4232f}
+.pcg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pcp{position:relative;border-radius:18px;background:#fff;border:2px solid #dcd6f5;box-shadow:0 5px 14px rgba(15,61,86,.12);overflow:hidden;display:flex;flex-direction:column;align-items:stretch;padding:0 0 10px;gap:3px;text-align:center}
+.pcp .t{height:100px;background:radial-gradient(85% 85% at 50% 45%,#fff 0%,#ece8fb 100%);display:grid;place-items:center}.pcp .t img{height:86%;width:86%;object-fit:contain;mix-blend-mode:multiply}.pcp .t svg{width:42px;height:42px;color:#5b3fd1}
+.pcp b{font-size:calc(14.5px*var(--fs));color:var(--deep);padding:4px 6px 0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcp small{font-size:11px;color:var(--mut);padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcp em{font-style:normal;font-weight:800;color:#5b3fd1;font-size:calc(17px*var(--fs))}.pcp em s{color:var(--mut);font-size:12px;font-weight:600}
+.pcp.on{border-color:#1a9b5a;box-shadow:0 0 0 3px rgba(26,155,90,.25)}.pcp .ck{position:absolute;top:8px;right:8px;background:#1a9b5a;color:#fff;font-style:normal;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800}
+.pcn{display:flex;justify-content:space-between;gap:10px}.pcn button{border-radius:14px;padding:12px 22px;font-weight:800;font-size:16px;background:#ece8fb;color:#5b3fd1}.pcn .nx{background:#5b3fd1;color:#fff}
+.pcs{background:#fff;border:2px solid #dcd6f5;border-radius:20px;padding:14px 16px}.pcs h4{margin:0 0 8px;color:var(--deep);font-size:18px}.pcs p{margin:4px 0;color:var(--mut);font-weight:600}
+.pcs ul{list-style:none;margin:0;padding:0}.pcs li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #e4e0f5;font-size:14.5px;font-weight:600}.pcs li small{color:var(--mut)}.pcs li b{white-space:nowrap;color:var(--deep)}
+.pcs .tt{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:800;font-size:18px}.pcs .tt b{color:#5b3fd1;font-size:24px}
+.pcs .ms{color:#b4232f!important}.pcs .ac{display:flex;gap:8px;margin-top:10px}.pcs .ac button{flex:1;border-radius:14px;padding:14px;font-weight:800;font-size:16px;background:#1a9b5a;color:#fff}.pcs .ac button:disabled{opacity:.4}.pcs .ac .rs{flex:0 0 auto;background:#f2f2f2;color:var(--mut)}
+.pcban{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#5b3fd1,#7d5df0);color:#fff;border-radius:20px;padding:14px 18px;text-align:right;box-shadow:0 8px 20px rgba(91,63,209,.3)}
+.pcban>span{font-size:34px}.pcban b{flex:1;font-size:calc(20px*var(--fs));display:flex;flex-direction:column}.pcban b small{font-size:13.5px;font-weight:600;opacity:.9}.pcban i{font-style:normal;background:#fff;color:#5b3fd1;border-radius:12px;padding:8px 14px;font-weight:800}
 /* اختيار الجهاز للجرابات */
 #plist.picking .row2,#plist.picking .subs{display:none}
 .cpk{grid-column:1/-1}.cpk h3{margin:4px 2px 14px;font-size:calc(22px*var(--fs));color:var(--deep);text-align:center}
@@ -610,11 +632,68 @@ function renderCasePicker(){const M=caseModels(),all=P.filter(isCase);let h="";
  else{const ms=Object.keys(M).filter(m=>brandOf(m)===cBrand).sort((a,b)=>modelKey(b)-modelKey(a));
   h=`<div class="cpk"><h3>اختر موديل ${esc(BRANDS[cBrand][0])}</h3><div class="cmd">${ms.map(m=>{const im=M[m].find(p=>p.image_url);return `<button data-cm="${esc(m)}"><span class="t">${im?`<img src="${esc(im.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:I.case}</span><small dir="ltr" style="color:var(--mut);font-weight:700;font-size:12px">${esc((m.match(/^(iPhone|Galaxy|iPad)/)||[""])[0])}</small><b dir="ltr" style="margin-top:0">${esc(m.replace(/^(iPhone|Galaxy|iPad) ?/,""))||esc(m)}</b><em>${ar(M[m].length)} جراب</em></button>`}).join("")}</div></div>`}
  return h}
-function goBack(){if(cat==="__cases"&&!q&&(cModel||cBrand)){if(cModel)cModel="";else cBrand="";renderGrid();$("main").scrollTop=0;return}if(sub){sub="";renderGrid();$("main").scrollTop=0;return}if(q){q="";$("q").value="";if(cat==="all"&&!goBack.c){goHome();return}renderGrid();return}goHome()}
+/* تجميع البي سي */
+let PCS={},pcStep=0;const PC_=[["cpu","المعالج","⚙️"],["mb","اللوحة الأم","🧩"],["ram","الرام","📏"],["gpu","كرت الشاشة","🎮"],["ssd","التخزين","💾"],["cool","التبريد","❄️"],["psu","الباور سبلاي","🔌"],["case","الكيس","🖥️"],["fan","إضافات","✨"]];
+const PCT_={};
+function pcType(p){if(PCT_[p.id]!=null)return PCT_[p.id];const n=p.name||"";let t="";
+ if(!/كمبيوتر|جيمنج|\bpc\b|بي سي/i.test(p.category||""))t="";else if(/تجميعة|شاشة (ألعاب|العاب)|كرسي|طاولة|حامل|ماوس|كيبورد|موزع/i.test(n))t="";
+ else if(/كيبل|cable/i.test(n))t="fan";else if(/كيس/.test(n))t="case";
+ else if(/معالج|ryzen\s*\d|core\s*(ultra|i\d)/i.test(n)&&!/مبرد\s*(معالج|مائي|هوائي)|cooler/i.test(n))t="cpu";else if(/مبرد|cooler/i.test(n))t="cool";else if(/مراوح|fans?\b/i.test(n))t="fan";else if(/\bcase\b/i.test(n))t="case";else if(/باور سبلاي|مزود طاقة|\bPSU\b|power supply/i.test(n))t="psu";
+ else if(/لوحة أم|لوحة ام|مذربورد|motherboard/i.test(n))t="mb";else if(/معالج|ryzen\s*\d|core\s*(ultra|i\d)/i.test(n))t="cpu";
+ else if(/كرت شاشة|\bRTX\b|geforce|radeon\s*rx/i.test(n))t="gpu";else if(/ssd|nvme|ذاكرة تخزين|قرص تخزين|هارد/i.test(n))t="ssd";
+ else if(/\bram\b|رام|ذاكرة عشوائية|ddr[45][- ]?\d{4}/i.test(n))t="ram";return PCT_[p.id]=t}
+function pcInfo(p){const n=p.name||"",t=pcType(p),o={t};
+ if(t==="cpu"){o.sock=/ryzen/i.test(n)?(/\b[5-9]\d{3}/.test(n)&&!/\b5\d{3}\b/.test(n)?"AM5":"AM4"):/ultra\s*\d/i.test(n)?"LGA1851":/i[3579]-?1[234]\d{3}/i.test(n)?"LGA1700":"";
+  o.igpu=!(/\d{3,5}K?F\b/i.test(n))&&!/\b5\d00\b/.test(n);o.tray=/tray|بدون مبرد|بدون مروحة/i.test(n);o.heat=/ultra\s*[79]|\bi[79]-|\d{3,5}KF?\b|x3d|ryzen\s*[79]/i.test(n)?200:130}
+ if(t==="mb"){o.sock=/\b(B860|H810|Z890|W880)/i.test(n)?"LGA1851":/\b(H610|B660|B760|H670|H770|Z690|Z790)/i.test(n)?"LGA1700":/\b(A620|B650|B850|X670|X870)/i.test(n)?"AM5":/\b(A520|B450|B550|X570)/i.test(n)?"AM4":(n.match(/LGA\s*(\d{4})/i)?"LGA"+n.match(/LGA\s*(\d{4})/i)[1]:/AM5/.test(n)?"AM5":"");
+  o.ddr=/DDR4/i.test(n)?4:5;o.form=/itx/i.test(n)?"ITX":/matx|micro|\b[ABHZX]\d{3}M\b/i.test(n)?"mATX":"ATX"}
+ if(t==="ram"){const m=n.match(/DDR\s*(\d)/i);o.ddr=m?+m[1]:0}
+ if(t==="gpu"){o.need=/5090/.test(n)?1000:/5080/.test(n)?850:/5070\s*ti/i.test(n)?750:/5070|4070/.test(n)?650:/5060\s*ti|4060\s*ti/i.test(n)?600:/5060|4060|5050/.test(n)?550:/3050|3060/.test(n)?450:600}
+ if(t==="psu"){const w=[...n.matchAll(/(\d{3,4})\s*(w|وات|واط)/gi)].map(m=>+m[1]);o.w=w.length?Math.max(...w):0}
+ if(t==="cool"){const l=/مائي|liquid|aio|\b(240|280|360)\s*mm|\b(240|360)مم/i.test(n),w=n.match(/(\d{3})\s*W\b/i);o.cap=l?300:w?+w[1]:(+p.price>=100?200:130);o.liquid=l}
+ if(t==="case"){o.forms=/\bitx\b/i.test(n)&&!/atx/i.test(n.replace(/itx/ig,""))?["ITX"]:/matx|micro/i.test(n)&&!/\batx\b/i.test(n)?["mATX","ITX"]:["ATX","mATX","ITX"]}
+ return o}
+const pcSel=k=>PCS[k]&&byId(PCS[k]);const pcIx=k=>PC_.findIndex(x=>x[0]===k);
+function pcNeedW(){const g=pcSel("gpu"),c=pcSel("cpu");return (g?pcInfo(g).need:450)+(c&&pcInfo(c).heat>=200?100:0)}
+function pcOk(k,p){const i=pcInfo(p),kx=pcIx(k),g=kk=>pcIx(kk)<kx?pcSel(kk):null,cpu=g("cpu"),mb=g("mb"),ram=g("ram"),cs=g("case");
+ if(p.qty!=null&&p.qty<=0)return false;
+ if(k==="cpu")return !mb||!pcInfo(mb).sock||i.sock===pcInfo(mb).sock;
+ if(k==="mb"){if(cpu&&pcInfo(cpu).sock&&i.sock!==pcInfo(cpu).sock)return false;if(ram&&pcInfo(ram).ddr&&i.ddr!==pcInfo(ram).ddr)return false;if(cs&&!pcInfo(cs).forms.includes(i.form))return false;return true}
+ if(k==="ram")return !mb||!i.ddr||i.ddr===pcInfo(mb).ddr;
+ if(k==="cool")return !cpu||i.cap>=pcInfo(cpu).heat;
+ if(k==="psu")return !i.w||i.w>=pcNeedW();
+ if(k==="case")return !mb||i.forms.includes(pcInfo(mb).form);
+ return true}
+const pcAll=k=>P.filter(p=>pcType(p)===k&&p.active!==false);
+function pcReq(k){const c=pcSel("cpu");if(k==="gpu")return !!(c&&!pcInfo(c).igpu);if(k==="cool")return !!(c&&pcInfo(c).tray);if(k==="fan")return false;if(k==="ram")return pcAll("ram").some(p=>pcOk("ram",p));return true}
+function pcFix(keep){let ch=1;while(ch){ch=0;PC_.forEach(([k])=>{if(k==="fan"||k===keep)return;const p=pcSel(k);if(p&&!pcOk(k,p)){delete PCS[k];ch=1}})}}
+function pcTot(){let t=0;PC_.forEach(([k])=>{if(k==="fan")(PCS.fan||[]).forEach(id=>{const p=byId(id);if(p)t+=+effP(p)});else{const p=pcSel(k);if(p)t+=+effP(p)}});return t}
+const effP=p=>{const x=pctOf(p);return x?Math.round(p.price*(100-x))/100:+p.price};
+function renderPC(){const [k,lb,ic]=PC_[pcStep],all=pcAll(k),ok=all.filter(p=>pcOk(k,p)).sort((a,b)=>a.price-b.price),hid=all.length-ok.length,req=pcReq(k);
+ const chips=PC_.map(([kk,l,e],i)=>{const s=kk==="fan"?(PCS.fan||[]).length:pcSel(kk);return `<button data-pcs="${i}" class="${i===pcStep?"on":""}${s?" ok":""}"><i>${s?"✓":e}</i><span>${l}</span>${s&&kk!=="fan"?`<em>${sar(effP(s))}</em>`:kk==="fan"&&s?`<em>${ar(s)} قطعة</em>`:""}</button>`}).join("");
+ const why={cpu:"",mb:"نعرض بس اللوحات اللي تركب على معالجك",ram:"نعرض بس الرام اللي تدعمه لوحتك",gpu:"",ssd:"",cool:"نعرض بس المبردات اللي تكفي حرارة معالجك",psu:`يحتاج جهازك باور ${ar(pcNeedW())} واط أو أكثر`,case:"نعرض بس الكيسات اللي تدخل فيها لوحتك",fan:"مراوح وكيابل إضاءة — اختيارية"}[k];
+ const sel=k==="fan"?new Set(PCS.fan||[]):new Set(PCS[k]?[PCS[k]]:[]);
+ const items=ok.length?ok.map(p=>{const pr=effP(p),on=sel.has(p.id);return `<button class="pcp${on?" on":""}" data-pcp="${esc(p.id)}"><span class="t">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:I.pc}</span><b>${esc((p.name||"").split("|").pop().split("—")[0].trim()||p.name)}</b><small dir="ltr">${esc((p.name||"").split(/[|—]/)[0].trim())}</small><em>${sar(pr)}${pr<+p.price?` <s>${sar(p.price)}</s>`:""}</em>${on?`<i class="ck">✓ مختار</i>`:""}</button>`}).join(""):`<div class="empty">ما فيه ${lb} متوافق متوفر حالياً — اسأل الموظف ونجيبه لك</div>`;
+ const miss=PC_.filter(([kk])=>kk!=="fan"&&pcReq(kk)&&!PCS[kk]).map(x=>x[1]);
+ const list=PC_.filter(([kk])=>kk==="fan"?(PCS.fan||[]).length:PCS[kk]).map(([kk,l])=>kk==="fan"?(PCS.fan||[]).map(id=>byId(id)).filter(Boolean).map(p=>`<li><span>${esc((p.name||"").split("|").pop().trim())}</span><b>${sar(effP(p))}</b></li>`).join(""):`<li><span><small>${l}:</small> ${esc((pcSel(kk).name||"").split("|").pop().split("—")[0].trim())}</span><b>${sar(effP(pcSel(kk)))}</b></li>`).join("");
+ return `<div class="pcb"><div class="pch">${chips}</div>
+ <div class="pct"><h3>${ic} ${pcStep+1}. اختر ${lb}${req?"":` <small>(اختياري)</small>`}</h3>${why?`<p>${why}</p>`:""}${hid>0?`<p class="hd">🚫 أخفينا ${ar(hid)} قطعة ما تتوافق مع اختياراتك</p>`:""}</div>
+ <div class="pcg">${items}</div>
+ <div class="pcn">${pcStep>0?`<button data-pcs="${pcStep-1}" class="bk">→ السابق</button>`:"<span></span>"}${pcStep<PC_.length-1?`<button data-pcs="${pcStep+1}" class="nx">${PCS[k]||(k==="fan"&&(PCS.fan||[]).length)?"التالي":req&&ok.length?"تخطي":"التالي"} ←</button>`:""}</div>
+ <div class="pcs"><h4>🛠️ تجميعتك</h4>${list?`<ul>${list}</ul>`:`<p>ما اخترت شي للحين — ابدأ بالمعالج</p>`}
+ <div class="tt"><span>الإجمالي</span><b>${sar(pcTot())}</b></div>
+ ${miss.length?`<p class="ms">باقي: ${miss.join("، ")}</p>`:""}
+ <div class="ac"><button data-pcadd ${list&&!miss.length?"":"disabled"}>أضف التجميعة كاملة للسلة</button>${list?`<button data-pcrst class="rs">ابدأ من جديد</button>`:""}</div></div></div>`}
+function pcPick(id){const [k]=PC_[pcStep];if(k==="fan"){const s=new Set(PCS.fan||[]);s.has(id)?s.delete(id):s.add(id);PCS.fan=[...s];renderGrid();return}
+ if(PCS[k]===id){delete PCS[k];renderGrid();return}PCS[k]=id;pcFix(k);if(pcStep<PC_.length-1)pcStep++;renderGrid();$("main").scrollTop=0}
+function pcAdd(){const ids=[];PC_.forEach(([k])=>{if(k==="fan")ids.push(...(PCS.fan||[]));else if(PCS[k])ids.push(PCS[k])});ids.forEach(id=>add(id,1,true));renderAll();toast("🛠️ انضافت التجميعة كاملة لطلبك");PCS={};pcStep=0;renderGrid()}
+
+function goBack(){if(cat==="__pc"&&!q&&pcStep>0){pcStep--;renderGrid();$("main").scrollTop=0;return}if(cat==="__cases"&&!q&&(cModel||cBrand)){if(cModel)cModel="";else cBrand="";renderGrid();$("main").scrollTop=0;return}if(sub){sub="";renderGrid();$("main").scrollTop=0;return}if(q){q="";$("q").value="";if(cat==="all"&&!goBack.c){goHome();return}renderGrid();return}goHome()}
 function buildCats(){CATS=[...new Set(P.map(p=>p.category).filter(Boolean))].sort((a,b)=>((ORDER.indexOf(a)+99)%99)-((ORDER.indexOf(b)+99)%99));
   const nOff=P.filter(p=>isOff(p)).length,cnt=c=>P.filter(p=>p.category===c).length;
   $("tiles").innerHTML=`<button class="tile hot" data-c="offers"><span class="ic">${I.offers}</span><span class="lb"><b>العروض والخصومات</b><small>${ar(O.length+B.length)} عروض · ${ar(nOff)} منتج عليه خصم</small></span><span class="go2">${I.arrow}</span></button>
   ${(()=>{const cs=P.filter(isCase);if(cs.length<3)return"";const im=cs.filter(p=>p.image_url).slice(0,4);return `<button class="tile ph2 csT" data-c="__cases" style="--ic:#0f8a8a;--icb:#e2f4f3">${im.length===4?`<span class="col">${im.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.case}</span></span>`}<span class="lb"><b>الجرابات</b><small>اختر جهازك</small></span></button>`})()}
+  ${(()=>{const ps=["cpu","mb","gpu","case"].map(k=>P.find(p=>pcType(p)===k&&p.image_url)).filter(Boolean);if(P.filter(p=>pcType(p)==="cpu").length<1)return"";return `<button class="tile ph2" data-c="__pc" style="--ic:#5b3fd1;--icb:#ece8fb">${ps.length===4?`<span class="col">${ps.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.pc}</span></span>`}<span class="lb"><b>جمّع جهازك</b><small>بي سي قطعة قطعة</small></span></button>`})()}
   <button class="tile ph2" data-c="all">${(()=>{const L=CATS.map(repOf).filter(Boolean).slice(0,4);return L.length===4?`<span class="col">${L.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.all}</span></span>`})()}<span class="lb"><b>كل المنتجات</b><small>${ar(P.length)} منتج</small></span></button>`+
   CATS.map(c=>{const p=repOf(c);return p?`<button class="tile ph2" data-c="${esc(c)}" style="${catCol(c)}"><span class="pic"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`
    :`<button class="tile" data-c="${esc(c)}" style="${catCol(c)}"><span class="ic">${catIc(c)}</span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`}).join("")+
@@ -623,20 +702,21 @@ function showList(c){if(view!=="list")try{history.pushState({ks:1},"")}catch(e){
 function goHome(){sub="";view="home";$("shop").classList.remove("inlist");q="";$("q").value="";$("plist").classList.add("hide");$("home").classList.remove("hide");$("homeBtn").classList.add("hide");renderGrid();$("main").scrollTop=0}
 const img=p=>p&&p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="ph">${catIc(p&&p.category)}</span>`;
 function tags(p){const t=[];const b=bogoOf(p),o=pctOf(p),bn=bundleFor(p.id);if(b)t.push(`<span class="tg g">${esc(bogoLbl(b))}</span>`);if(o)t.push(`<span class="tg">خصم ${ar(o.pct)}٪</span>`);else if(+p.old_price>p.price)t.push(`<span class="tg">وفّر ${ar(Math.round((1-p.price/p.old_price)*100))}٪</span>`);if(bn)t.push(`<span class="tg b">🎁 معه عرض</span>`);return t.join("")}
-function list(){const qq=q.toLowerCase();let r=P.filter(p=>(cat==="all"||cat==="offers"||p.category===cat||(cat==="__cases"&&isCase(p)&&(q||cBrand==="__all"||(cModel&&caseCompat(p).has(cModel)))))&&(!sub||q||subOf(p)===sub)&&(cat!=="offers"||q||isOff(p)||p.featured)&&(!qq||(p.name||"").toLowerCase().includes(qq)||(p.brand||"").toLowerCase().includes(qq)||String(p.barcode||"")===q));
+function list(){const qq=q.toLowerCase();let r=P.filter(p=>(cat==="all"||cat==="offers"||p.category===cat||(cat==="__pc"&&q&&pcType(p))||(cat==="__cases"&&isCase(p)&&(q||cBrand==="__all"||(cModel&&caseCompat(p).has(cModel)))))&&(!sub||q||subOf(p)===sub)&&(cat!=="offers"||q||isOff(p)||p.featured)&&(!qq||(p.name||"").toLowerCase().includes(qq)||(p.brand||"").toLowerCase().includes(qq)||String(p.barcode||"")===q));
   if(sort==="lo")r.sort((a,b)=>unit(a)-unit(b));else if(sort==="hi")r.sort((a,b)=>unit(b)-unit(a));else r.sort((a,b)=>(isOff(b)-isOff(a))||((b.featured?1:0)-(a.featured?1:0))||(a.sort||0)-(b.sort||0));return r}
 function card(p){const n=cart[p.id]||0;const was=pctOf(p)?p.price:(+p.old_price>p.price?+p.old_price:0);const so=p.qty!=null&&p.qty<=0;
   return `<article class="p" data-open="${esc(p.id)}"><div class="tags">${tags(p)}</div>${so?'<div class="out">نفدت الكمية</div>':""}<div class="im">${img(p)}</div><div class="bd"><span class="br">${esc(p.brand||p.category||"")}</span><h3>${esc(p.name)}</h3>
   <div class="pr"><div><span class="now">${sar(unit(p))}</span>${was?`<del>${sar(was)}</del>`:""}</div>${so?"":n?`<div class="stp"><button data-dec="${esc(p.id)}" aria-label="نقّص">${n===1?I.trash:"−"}</button><span>${ar(n)}</span><button data-add="${esc(p.id)}" aria-label="زِد">+</button></div>`:`<button class="add" data-add="${esc(p.id)}" aria-label="أضف">+</button>`}</div></div></article>`}
-function renderGrid(){if(view==="home"){$("secT").textContent="وش تبي اليوم؟";$("secS").textContent="اختر قسم أو امسح باركود المنتج";return}const r=list();const T={offers:["العروض","أقوى العروض — والخصم ينحسب لك تلقائي"],all:["كل المنتجات","تصفح كل اللي عندنا"],__cases:[cModel?"جرابات "+cModel:"الجرابات",cModel?"كلها تناسب جهازك":"اختر جهازك ونطلع لك الجرابات المناسبة"]};const t=q?[`نتائج «${q}»`,"من كل الأقسام"]:T[cat]||[cat,"اختر اللي يعجبك واضغط +"];
+function renderGrid(){if(view==="home"){$("secT").textContent="وش تبي اليوم؟";$("secS").textContent="اختر قسم أو امسح باركود المنتج";return}const r=list();const T={offers:["العروض","أقوى العروض — والخصم ينحسب لك تلقائي"],all:["كل المنتجات","تصفح كل اللي عندنا"],__cases:[cModel?"جرابات "+cModel:"الجرابات",cModel?"كلها تناسب جهازك":"اختر جهازك ونطلع لك الجرابات المناسبة"],__pc:["جمّع جهازك بنفسك","نطلع لك بس القطع اللي تركب مع بعض — وكل قطعة بسعرها"]};const t=q?[`نتائج «${q}»`,"من كل الأقسام"]:T[cat]||[cat,"اختر اللي يعجبك واضغط +"];
   $("secT").textContent=t[0];$("secS").textContent=t[1];$("scanTip").style.display=q?"none":"";
   const showStrip=cat==="offers"&&!q&&(O.length||B.length);$("strip").style.display=showStrip?"":"none";
   if(showStrip)$("strip").innerHTML=[...O.map(o=>`<button class="oc${o.type==="bogo"?" gd":""}" data-oc="${esc(o.category||"")}"><b>${esc(o.title)}</b><span>${esc(o.subtitle||(o.type==="bogo"?bogoLbl(o):"خصم مباشر"))}</span><em>${+o.pct===100?"مجاناً":ar(o.pct)+"٪"}</em></button>`),...B.map(b=>`<button class="oc" data-open="${esc(b.trigger_id)}"><b>${esc(b.title)}</b><span>🎁 عرض الربط</span><em>${ar(b.discount_pct)}٪</em></button>`)].join("");
   renderSubs();$("found").innerHTML=`${cat==="offers"&&!q?"منتجات عليها عروض":sub&&!q?esc(sub):"المنتجات"} <small>${ar(r.length)} منتج</small>`;
-  const pick=cat==="__cases"&&!q&&!cModel&&cBrand!=="__all";$("plist").classList.toggle("picking",pick);
+  const pick=cat==="__cases"&&!q&&!cModel&&cBrand!=="__all",pcv=cat==="__pc"&&!q;$("plist").classList.toggle("picking",pick||pcv);
+  if(pcv){$("found").innerHTML="";$("grid").innerHTML=renderPC();setTimeout(()=>{const c=document.querySelector(".pch .on");if(c)c.parentElement.scrollLeft+=c.getBoundingClientRect().left-c.parentElement.getBoundingClientRect().left-(c.parentElement.clientWidth-c.clientWidth)/2},0);return}
   if(pick){$("grid").innerHTML=renderCasePicker();return}
   if(cat==="__cases"&&cModel&&!q)$("found").innerHTML=`<span class="cdev">📱 جهازك: <b dir="ltr">${esc(cModel)}</b> <button data-cchg>تغيير</button></span> <small>${ar(r.length)} جراب</small>`;
-  $("grid").innerHTML=r.length?r.map(card).join(""):`<div class="empty">ما لقينا منتج بهالاسم — جرّب كلمة ثانية أو اسأل الموظف</div>`;
+  $("grid").innerHTML=(!q&&!sub&&cat!=="__pc"&&cat!=="offers"&&cat!=="all"&&r.filter(p=>/cpu|mb|gpu/.test(pcType(p))).length>=3?`<button class="pcban" data-c="__pc"><span>🛠️</span><b>جمّع جهازك بنفسك<small>اختر القطع خطوة بخطوة — ونخفي لك أي قطعة ما تركب</small></b><i>ابدأ ←</i></button>`:"")+(r.length?r.map(card).join(""):`<div class="empty">ما لقينا منتج بهالاسم — جرّب كلمة ثانية أو اسأل الموظف</div>`);
   }
 function renderBar(){const c=calc();$("cnt").textContent=ar(c.n);$("cnt2").textContent=ar(c.n);$("cnt2").classList.toggle("z",!c.n);$("tot").innerHTML=sar(c.tot);$("goBtn").disabled=!c.n;$("hint").innerHTML=c.n?progTxt(c):"اختر من المنتجات أو امسح باركود أي منتج من الرف"}
 function progTxt(c){let s="";if(c.odd)s+=`أضف قطعة ثانية من «${esc(c.odd.title)}» وخذها ${+c.odd.pct===100?"مجاناً":"بخصم "+ar(c.odd.pct)+"٪"}`;
@@ -778,6 +858,10 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
   if(d.open){openPd(d.open);return}
   if(d.c){q="";$("q").value="";showList(d.c);return}
   if(d.cb){cBrand=d.cb;cModel="";renderGrid();$("main").scrollTop=0;return}
+  if(d.pcs!=null){pcStep=+d.pcs;renderGrid();$("main").scrollTop=0;return}
+  if(d.pcp){pcPick(d.pcp);return}
+  if("pcadd" in d){pcAdd();return}
+  if("pcrst" in d){PCS={};pcStep=0;renderGrid();return}
   if(d.cm){cModel=d.cm;renderGrid();$("main").scrollTop=0;return}
   if("cchg" in d){cModel="";renderGrid();$("main").scrollTop=0;return}
   if(d.act){if(d.act==="help")$("helpOv").classList.add("on");else if(d.act==="scan")openCam();else if(d.act==="ss")showAttract();else{const b=document.documentElement.style.getPropertyValue("--fs")==="1.18";document.documentElement.style.setProperty("--fs",b?"1":"1.18");$("bigL").textContent=b?"تكبير الخط":"تصغير الخط"}return}
@@ -972,7 +1056,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1796865563";
+const BUILD="1796866150";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
