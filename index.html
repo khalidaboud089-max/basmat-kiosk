@@ -383,6 +383,21 @@ main{padding-bottom:150px}
 .p h3{font-weight:700}
 
 .capn{background:var(--gold-s);color:#7a5000;border-radius:16px;padding:14px 16px;font-weight:800;font-size:calc(16px*var(--fs));line-height:1.6;margin-bottom:10px;text-align:center}
+
+/* اختيار الجهاز للجرابات */
+#plist.picking .row2,#plist.picking .subs{display:none}
+.cpk{grid-column:1/-1}.cpk h3{margin:4px 2px 14px;font-size:calc(22px*var(--fs));color:var(--deep);text-align:center}
+.cbr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cbr button{min-height:110px;border-radius:20px;background:#fff;border:2px solid #cfe3e3;box-shadow:0 6px 16px rgba(15,61,86,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px}
+.cbr button .bl{display:flex;flex-direction:column;align-items:center}.cbr button small{font-size:13px;color:var(--mut);font-weight:600;direction:ltr}
+.cbr button b{font-size:calc(24px*var(--fs));color:var(--deep)}.cbr button em{font-style:normal;background:#0f8a8a;color:#fff;border-radius:99px;padding:3px 12px;font-weight:700;font-size:13px}
+.cbr button.alt{background:#f4f8fa;border-style:dashed}.cbr button.alt em{background:var(--mut)}
+.cmd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cmd button{border-radius:18px;background:#fff;border:2px solid #cfe3e3;box-shadow:0 5px 14px rgba(15,61,86,.12);overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:0 0 10px;gap:4px}
+.cmd .t{width:100%;height:92px;background:radial-gradient(85% 85% at 50% 45%,#fff 0%,#e2f4f3 100%);display:grid;place-items:center}.cmd .t img{height:84%;width:84%;object-fit:contain;mix-blend-mode:multiply}.cmd .t svg{width:40px;height:40px;color:#0f8a8a}
+.cmd b{font-size:calc(17px*var(--fs));color:var(--deep);margin-top:4px}.cmd em{font-style:normal;color:var(--mut);font-size:12.5px;font-weight:600}
+.cdev{display:inline-flex;align-items:center;gap:8px;background:#e2f4f3;color:#0b6b6b;border-radius:14px;padding:6px 6px 6px 12px;font-size:calc(16px*var(--fs))}.cdev b{color:var(--deep)}
+.cdev button{background:#0f8a8a;color:#fff;border-radius:10px;padding:6px 12px;font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
@@ -570,28 +585,57 @@ function renderSubs(){const el=$("subs");el.setAttribute("style",catCol(cat));$(
  const ks=SUBX[cat].map(x=>x[0]).filter(k=>g[k]&&g[k].length);if(ks.length<2){el.innerHTML="";return}
  const th=p=>p&&p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:catIc(cat);
  el.innerHTML=`<button class="sc" data-sub="" aria-pressed="${!sub}"><span class="t">${I.all}</span>الكل<small>${ar(ps.length)}</small></button>`+ks.map(k=>`<button class="sc" data-sub="${esc(k)}" aria-pressed="${sub===k}"><span class="t">${th(g[k].find(p=>p.image_url))}</span>${esc(k)}<small>${ar(g[k].length)}</small></button>`).join("")}
-function goBack(){if(sub){sub="";renderGrid();$("main").scrollTop=0;return}if(q){q="";$("q").value="";if(cat==="all"&&!goBack.c){goHome();return}renderGrid();return}goHome()}
+/* ===== الجرابات حسب الجهاز ===== */
+let cBrand="",cModel="";const CC_={};
+const nz=s=>String(s||"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").toLowerCase();
+const isCase=p=>/جراب|كفر/.test(p.name||"")&&!/جوال|تابلت/.test(p.category||"");
+function caseCompat(p){if(CC_[p.id])return CC_[p.id];const out=new Set(),n=nz(p.name);
+ const re=/(?:ايفون|iphone)\s*(\d{2})((?:\s*(?:و|\/|,)\s*\d{2})*)([^-]*)/g;let m;
+ while((m=re.exec(n))){const nums=[m[1],...(m[2].match(/\d{2}/g)||[])],tl=m[3]||"",ser=/سلسل/.test(n.slice(0,m.index+1));
+  const base=!/^\s*(برو|ماكس|بلس|pro|max|plus)/.test(tl),pm=/برو\s*ماكس|pro\s*max/.test(tl),pr=/برو(?!\s*ماكس)|pro(?!\s*max)/.test(tl),pl=/بلس|plus/.test(tl);
+  nums.forEach(N=>{if(ser){out.add("iPhone "+N);out.add("iPhone "+N+" Pro");out.add("iPhone "+N+" Pro Max");return}if(base)out.add("iPhone "+N);if(pr)out.add("iPhone "+N+" Pro");if(pm)out.add("iPhone "+N+" Pro Max");if(pl)out.add("iPhone "+N+" Plus")})}
+ const s=n.match(/(?:سامسونج|جالكسي|galaxy)\s*(?:جالكسي\s*)?([sa])\s*(\d{2})\s*(الترا|ultra|بلس|plus|\+)?/i);
+ if(s)out.add(`Galaxy ${s[1].toUpperCase()}${s[2]}${s[3]?(/الترا|ultra/i.test(s[3])?" Ultra":" Plus"):""}`);
+ const ip=n.match(/(?:ايباد|ipad)\s*(برو|اير|ميني|pro|air|mini)?\s*(\d{1,2})?/);
+ if(ip){const k={برو:"Pro",pro:"Pro",اير:"Air",air:"Air",ميني:"mini",mini:"mini"}[ip[1]]||"";out.add(("iPad "+k+" "+(ip[2]||"")).replace(/\s+/g," ").trim())}
+ return CC_[p.id]=out}
+const brandOf=m=>/^iPhone/.test(m)?"iphone":/^iPad/.test(m)?"ipad":/^Galaxy/.test(m)?"samsung":"other";
+const BRANDS={iphone:["آيفون","Apple iPhone"],ipad:["آيباد","Apple iPad"],samsung:["سامسونج","Samsung Galaxy"],other:["أجهزة ثانية",""]};
+function modelKey(m){const n=+(m.match(/\d+/)||[0])[0];const v=/Pro Max|Ultra/.test(m)?3:/Pro|Plus/.test(m)?2:/Air/.test(m)?1:0;return n*10+v}
+function caseModels(){const M={};P.filter(isCase).forEach(p=>caseCompat(p).forEach(m=>{(M[m]=M[m]||[]).push(p)}));return M}
+function renderCasePicker(){const M=caseModels(),all=P.filter(isCase);let h="";
+ if(!cBrand){const bs={};Object.keys(M).forEach(m=>{const b=brandOf(m);(bs[b]=bs[b]||new Set());M[m].forEach(p=>bs[b].add(p.id))});Object.keys(bs).forEach(b=>bs[b]=bs[b].size);
+  h=`<div class="cpk"><h3>وش نوع جوالك؟</h3><div class="cbr">${Object.keys(BRANDS).filter(b=>bs[b]).map(b=>`<button data-cb="${b}"><span class="bl">${BRANDS[b][1]?`<small>${BRANDS[b][1]}</small>`:""}<b>${BRANDS[b][0]}</b></span><em>${ar(bs[b])} جراب</em></button>`).join("")}
+   <button data-cb="__all" class="alt"><span class="bl"><b>كل الجرابات</b></span><em>${ar(all.length)} جراب</em></button></div></div>`}
+ else{const ms=Object.keys(M).filter(m=>brandOf(m)===cBrand).sort((a,b)=>modelKey(b)-modelKey(a));
+  h=`<div class="cpk"><h3>اختر موديل ${esc(BRANDS[cBrand][0])}</h3><div class="cmd">${ms.map(m=>{const im=M[m].find(p=>p.image_url);return `<button data-cm="${esc(m)}"><span class="t">${im?`<img src="${esc(im.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:I.case}</span><small dir="ltr" style="color:var(--mut);font-weight:700;font-size:12px">${esc((m.match(/^(iPhone|Galaxy|iPad)/)||[""])[0])}</small><b dir="ltr" style="margin-top:0">${esc(m.replace(/^(iPhone|Galaxy|iPad) ?/,""))||esc(m)}</b><em>${ar(M[m].length)} جراب</em></button>`}).join("")}</div></div>`}
+ return h}
+function goBack(){if(cat==="__cases"&&!q&&(cModel||cBrand)){if(cModel)cModel="";else cBrand="";renderGrid();$("main").scrollTop=0;return}if(sub){sub="";renderGrid();$("main").scrollTop=0;return}if(q){q="";$("q").value="";if(cat==="all"&&!goBack.c){goHome();return}renderGrid();return}goHome()}
 function buildCats(){CATS=[...new Set(P.map(p=>p.category).filter(Boolean))].sort((a,b)=>((ORDER.indexOf(a)+99)%99)-((ORDER.indexOf(b)+99)%99));
   const nOff=P.filter(p=>isOff(p)).length,cnt=c=>P.filter(p=>p.category===c).length;
   $("tiles").innerHTML=`<button class="tile hot" data-c="offers"><span class="ic">${I.offers}</span><span class="lb"><b>العروض والخصومات</b><small>${ar(O.length+B.length)} عروض · ${ar(nOff)} منتج عليه خصم</small></span><span class="go2">${I.arrow}</span></button>
+  ${(()=>{const cs=P.filter(isCase);if(cs.length<3)return"";const im=cs.filter(p=>p.image_url).slice(0,4);return `<button class="tile ph2 csT" data-c="__cases" style="--ic:#0f8a8a;--icb:#e2f4f3">${im.length===4?`<span class="col">${im.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.case}</span></span>`}<span class="lb"><b>الجرابات</b><small>اختر جهازك</small></span></button>`})()}
   <button class="tile ph2" data-c="all">${(()=>{const L=CATS.map(repOf).filter(Boolean).slice(0,4);return L.length===4?`<span class="col">${L.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.all}</span></span>`})()}<span class="lb"><b>كل المنتجات</b><small>${ar(P.length)} منتج</small></span></button>`+
   CATS.map(c=>{const p=repOf(c);return p?`<button class="tile ph2" data-c="${esc(c)}" style="${catCol(c)}"><span class="pic"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`
    :`<button class="tile" data-c="${esc(c)}" style="${catCol(c)}"><span class="ic">${catIc(c)}</span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`}).join("")+
-  `<div class="qa"><button data-act="scan"><span class="i">${I.scan}</span>امسح الكود</button><button data-act="help"><span class="i">${I.help}</span>كيف أطلب؟</button><button data-act="big"><span class="i">${I.text}</span><span id="bigL">تكبير الخط</span></button><button data-act="ss"><span class="i">${I.play}</span>العروض</button></div>`}
-function showList(c){if(view!=="list")try{history.pushState({ks:1},"")}catch(e){}sub="";view="list";$("shop").classList.add("inlist");cat=c;$("home").classList.add("hide");$("plist").classList.remove("hide");$("homeBtn").classList.remove("hide");renderGrid();$("main").scrollTop=0}
+  `<div class="qa"><button data-act="scan"><span class="i">${I.scan}</span>امسح الكود</button><button data-act="help"><span class="i">${I.help}</span>كيف أطلب؟</button><button data-act="big"><span class="i">${I.text}</span><span id="bigL">تكبير الخط</span></button><button data-c="offers"><span class="i">${I.offers}</span>العروض</button></div>`}
+function showList(c){if(view!=="list")try{history.pushState({ks:1},"")}catch(e){}sub="";cBrand="";cModel="";view="list";$("shop").classList.add("inlist");cat=c;$("home").classList.add("hide");$("plist").classList.remove("hide");$("homeBtn").classList.remove("hide");renderGrid();$("main").scrollTop=0}
 function goHome(){sub="";view="home";$("shop").classList.remove("inlist");q="";$("q").value="";$("plist").classList.add("hide");$("home").classList.remove("hide");$("homeBtn").classList.add("hide");renderGrid();$("main").scrollTop=0}
 const img=p=>p&&p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="ph">${catIc(p&&p.category)}</span>`;
 function tags(p){const t=[];const b=bogoOf(p),o=pctOf(p),bn=bundleFor(p.id);if(b)t.push(`<span class="tg g">${esc(bogoLbl(b))}</span>`);if(o)t.push(`<span class="tg">خصم ${ar(o.pct)}٪</span>`);else if(+p.old_price>p.price)t.push(`<span class="tg">وفّر ${ar(Math.round((1-p.price/p.old_price)*100))}٪</span>`);if(bn)t.push(`<span class="tg b">🎁 معه عرض</span>`);return t.join("")}
-function list(){const qq=q.toLowerCase();let r=P.filter(p=>(cat==="all"||cat==="offers"||p.category===cat)&&(!sub||q||subOf(p)===sub)&&(cat!=="offers"||q||isOff(p)||p.featured)&&(!qq||(p.name||"").toLowerCase().includes(qq)||(p.brand||"").toLowerCase().includes(qq)||String(p.barcode||"")===q));
+function list(){const qq=q.toLowerCase();let r=P.filter(p=>(cat==="all"||cat==="offers"||p.category===cat||(cat==="__cases"&&isCase(p)&&(q||cBrand==="__all"||(cModel&&caseCompat(p).has(cModel)))))&&(!sub||q||subOf(p)===sub)&&(cat!=="offers"||q||isOff(p)||p.featured)&&(!qq||(p.name||"").toLowerCase().includes(qq)||(p.brand||"").toLowerCase().includes(qq)||String(p.barcode||"")===q));
   if(sort==="lo")r.sort((a,b)=>unit(a)-unit(b));else if(sort==="hi")r.sort((a,b)=>unit(b)-unit(a));else r.sort((a,b)=>(isOff(b)-isOff(a))||((b.featured?1:0)-(a.featured?1:0))||(a.sort||0)-(b.sort||0));return r}
 function card(p){const n=cart[p.id]||0;const was=pctOf(p)?p.price:(+p.old_price>p.price?+p.old_price:0);const so=p.qty!=null&&p.qty<=0;
   return `<article class="p" data-open="${esc(p.id)}"><div class="tags">${tags(p)}</div>${so?'<div class="out">نفدت الكمية</div>':""}<div class="im">${img(p)}</div><div class="bd"><span class="br">${esc(p.brand||p.category||"")}</span><h3>${esc(p.name)}</h3>
   <div class="pr"><div><span class="now">${sar(unit(p))}</span>${was?`<del>${sar(was)}</del>`:""}</div>${so?"":n?`<div class="stp"><button data-dec="${esc(p.id)}" aria-label="نقّص">${n===1?I.trash:"−"}</button><span>${ar(n)}</span><button data-add="${esc(p.id)}" aria-label="زِد">+</button></div>`:`<button class="add" data-add="${esc(p.id)}" aria-label="أضف">+</button>`}</div></div></article>`}
-function renderGrid(){if(view==="home"){$("secT").textContent="وش تبي اليوم؟";$("secS").textContent="اختر قسم أو امسح باركود المنتج";return}const r=list();const T={offers:["العروض","أقوى العروض — والخصم ينحسب لك تلقائي"],all:["كل المنتجات","تصفح كل اللي عندنا"]};const t=q?[`نتائج «${q}»`,"من كل الأقسام"]:T[cat]||[cat,"اختر اللي يعجبك واضغط +"];
+function renderGrid(){if(view==="home"){$("secT").textContent="وش تبي اليوم؟";$("secS").textContent="اختر قسم أو امسح باركود المنتج";return}const r=list();const T={offers:["العروض","أقوى العروض — والخصم ينحسب لك تلقائي"],all:["كل المنتجات","تصفح كل اللي عندنا"],__cases:[cModel?"جرابات "+cModel:"الجرابات",cModel?"كلها تناسب جهازك":"اختر جهازك ونطلع لك الجرابات المناسبة"]};const t=q?[`نتائج «${q}»`,"من كل الأقسام"]:T[cat]||[cat,"اختر اللي يعجبك واضغط +"];
   $("secT").textContent=t[0];$("secS").textContent=t[1];$("scanTip").style.display=q?"none":"";
   const showStrip=cat==="offers"&&!q&&(O.length||B.length);$("strip").style.display=showStrip?"":"none";
   if(showStrip)$("strip").innerHTML=[...O.map(o=>`<button class="oc${o.type==="bogo"?" gd":""}" data-oc="${esc(o.category||"")}"><b>${esc(o.title)}</b><span>${esc(o.subtitle||(o.type==="bogo"?bogoLbl(o):"خصم مباشر"))}</span><em>${+o.pct===100?"مجاناً":ar(o.pct)+"٪"}</em></button>`),...B.map(b=>`<button class="oc" data-open="${esc(b.trigger_id)}"><b>${esc(b.title)}</b><span>🎁 عرض الربط</span><em>${ar(b.discount_pct)}٪</em></button>`)].join("");
   renderSubs();$("found").innerHTML=`${cat==="offers"&&!q?"منتجات عليها عروض":sub&&!q?esc(sub):"المنتجات"} <small>${ar(r.length)} منتج</small>`;
+  const pick=cat==="__cases"&&!q&&!cModel&&cBrand!=="__all";$("plist").classList.toggle("picking",pick);
+  if(pick){$("grid").innerHTML=renderCasePicker();return}
+  if(cat==="__cases"&&cModel&&!q)$("found").innerHTML=`<span class="cdev">📱 جهازك: <b dir="ltr">${esc(cModel)}</b> <button data-cchg>تغيير</button></span> <small>${ar(r.length)} جراب</small>`;
   $("grid").innerHTML=r.length?r.map(card).join(""):`<div class="empty">ما لقينا منتج بهالاسم — جرّب كلمة ثانية أو اسأل الموظف</div>`;
   }
 function renderBar(){const c=calc();$("cnt").textContent=ar(c.n);$("cnt2").textContent=ar(c.n);$("cnt2").classList.toggle("z",!c.n);$("tot").innerHTML=sar(c.tot);$("goBtn").disabled=!c.n;$("hint").innerHTML=c.n?progTxt(c):"اختر من المنتجات أو امسح باركود أي منتج من الرف"}
@@ -733,6 +777,9 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
   if(d.close){$(d.close).classList.remove("on");return}
   if(d.open){openPd(d.open);return}
   if(d.c){q="";$("q").value="";showList(d.c);return}
+  if(d.cb){cBrand=d.cb;cModel="";renderGrid();$("main").scrollTop=0;return}
+  if(d.cm){cModel=d.cm;renderGrid();$("main").scrollTop=0;return}
+  if("cchg" in d){cModel="";renderGrid();$("main").scrollTop=0;return}
   if(d.act){if(d.act==="help")$("helpOv").classList.add("on");else if(d.act==="scan")openCam();else if(d.act==="ss")showAttract();else{const b=document.documentElement.style.getPropertyValue("--fs")==="1.18";document.documentElement.style.setProperty("--fs",b?"1":"1.18");$("bigL").textContent=b?"تكبير الخط":"تصغير الخط"}return}
   if(d.oc!=null){if(d.oc)showList(d.oc);return}
   if(d.s!=null&&t.parentElement.id==="sort"){sort=d.s;[...t.parentElement.children].forEach(b=>b.setAttribute("aria-pressed",b===t));renderGrid();return}
@@ -925,7 +972,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1796865287";
+const BUILD="1796865563";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
