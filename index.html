@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-
 
 /* ===== التطبيق ===== */
 .svg{width:1em;height:1em;display:block}
-#shop{display:flex;flex-direction:column;height:100vh;height:100dvh;background:#f3f6f8}
+#shop{display:flex;flex-direction:column;height:100vh;height:var(--zh,100dvh);background:#f3f6f8}
 .top{flex:none;background:#fff;box-shadow:0 1px 0 var(--line);padding:max(10px,env(safe-area-inset-top)) 14px 12px;display:flex;flex-direction:column;gap:10px;z-index:5}
 .tr{display:flex;align-items:center;gap:10px}
 .tr .lg{flex:none;width:136px;height:58px;overflow:hidden;position:relative}.tr .lg img{position:absolute;width:150px;max-width:none;height:auto;top:-33px;left:-7px}
@@ -925,7 +925,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1796861347";
+const BUILD="1796865287";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
@@ -969,7 +969,7 @@ function welcome(){const W=WC();if(W.audio){try{const a=new Audio(W.audio);a.pla
  setTimeout(()=>{$("welc").classList.remove("on");$("ssStart").classList.remove("hi");if(W.auto&&attractOn()){$("attract").classList.add("hide");goHome();scrollTo(0,0);wake()}},2600)}
 setInterval(()=>{if(attractOn())wcStart();else if(wStream&&$("attract").classList.contains("hide"))wcStop()},1500);
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
-function fitTab(){const w=innerWidth,h=innerHeight,de=document.documentElement;if(document.body.classList.contains("adm-on")||w<600||w>h){de.style.zoom="";return}de.style.zoom=Math.max(1,Math.min(w/440,h/860)).toFixed(3)}
+function fitTab(){const w=innerWidth,h=innerHeight,de=document.documentElement;if(document.body.classList.contains("adm-on")||w<600||w>h){de.style.zoom="";de.style.removeProperty("--zh");return}const z=Math.max(1,Math.min(w/440,h/860));de.style.zoom=z.toFixed(3);de.style.setProperty("--zh",(h/z).toFixed(1)+"px")}
 addEventListener("resize",()=>{document.documentElement.style.zoom="";requestAnimationFrame(fitTab)});fitTab();
 load();setInterval(()=>{if(LIVE)rpc("ks_heartbeat",{p_kiosk:KIOSK,p_info:{branch:ls.get("ks_branch",""),products:P.length}}).catch(()=>{})},60000);
 window.__ks={calc,onScan,add,get cart(){return cart}};
