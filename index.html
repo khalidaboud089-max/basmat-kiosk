@@ -1068,7 +1068,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1796866880";
+const BUILD="1796867735";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
@@ -1091,16 +1091,23 @@ setInterval(hoursTick,20000);setTimeout(hoursTick,800);
 {let tp=[];document.addEventListener("click",e=>{if(!e.target.closest("#clLogo"))return;const n=Date.now();tp=tp.filter(x=>n-x<3000);tp.push(n);if(tp.length>=5){tp=[];openPin()}})}
 /* ===== الترحيب بالكاميرا الأمامية ===== */
 const WC=()=>({on:true,text:"هلا والله! اطلب وادفع بنفسك",cooldown:60,auto:true,...(PUB.welcome||{})});
-let wStream=null,wTimer=null,wPrev=null,wHits=0,wLast=0,wFD=null,wBusy=false;
+let wStream=null,wTimer=null,wPrev=null,wHits=0,wLast=0,wFD=null,wBusy=false,wMP=null,wMPtry=false,wBox=null,wMove=0;
+/* كشف الوجوه بالذكاء الاصطناعي (MediaPipe) — يتعرف على إنسان حقيقي بسرعة، ويتجاهل الظلال والحركة العابرة */
+async function wcLoadMP(){if(wMPtry)return;wMPtry=true;try{const V="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";const m=await import(V+"/vision_bundle.mjs");const fs=await m.FilesetResolver.forVisionTasks(V+"/wasm");
+ const mk=d=>m.FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite",delegate:d},runningMode:"VIDEO",minDetectionConfidence:.6});
+ wMP=await mk("GPU").catch(()=>mk("CPU"));window.__wMP=!!wMP;clearInterval(wTimer);if(wStream)wTimer=setInterval(wcTick,150)}catch(e){wMP=null;window.__wMP=false}}
 function attractOn(){return !$("attract").classList.contains("hide")&&$("closedOv").classList.contains("hide")&&!$("adm").classList.contains("on")&&!document.querySelector(".ov.on")}
 async function wcStart(){if(wStream||!WC().on||!LIVE||!navigator.mediaDevices||/cashier/.test(location.hash)||innerWidth>innerHeight)return;
  try{wStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:320},height:{ideal:240},frameRate:{ideal:10}},audio:false});const v=$("wcam");v.srcObject=wStream;await v.play().catch(()=>{});
   if("FaceDetector" in window){try{wFD=new FaceDetector({fastMode:true,maxDetectedFaces:1})}catch(e){wFD=null}}
-  wPrev=null;wHits=0;clearInterval(wTimer);wTimer=setInterval(wcTick,300)}catch(e){wStream=null}}
+  wPrev=null;wHits=0;clearInterval(wTimer);wTimer=setInterval(wcTick,wMP?150:300);wcLoadMP()}catch(e){wStream=null}}
 function wcStop(){clearInterval(wTimer);wTimer=null;if(wStream){wStream.getTracks().forEach(t=>t.stop());wStream=null}wPrev=null;wHits=0}
 const wCv=document.createElement("canvas");wCv.width=64;wCv.height=48;const wCx=wCv.getContext("2d",{willReadFrequently:true});
 async function wcTick(){if(wBusy)return;const v=$("wcam");if(!attractOn()||!v.videoWidth)return;if(Date.now()-wLast<WC().cooldown*1000)return;wBusy=true;
  try{let seen=false;
+  if(wMP){let r=null;try{r=wMP.detectForVideo(v,performance.now())}catch(e){}const ds=(r&&r.detections||[]).map(d=>d.boundingBox).filter(b=>b&&b.width>v.videoWidth*.12);
+   if(ds.length){const b=ds.sort((a,c)=>c.width-a.width)[0];if(wBox){const dx=Math.abs(b.originX-wBox.originX)+Math.abs(b.originY-wBox.originY)+Math.abs(b.width-wBox.width);if(dx>v.videoWidth*.008)wMove++}wBox=b;seen=true}else{wBox=null;wMove=0}
+   wHits=seen?wHits+1:0;if(wHits>=2&&wMove>=1){wHits=0;wMove=0;wBox=null;wLast=Date.now();welcome()}return}
   if(wFD){const f=await wFD.detect(v).catch(()=>null);if(f){seen=f.some(x=>x.boundingBox.width>v.videoWidth*.14)}else wFD=null}
   if(!wFD){wCx.drawImage(v,0,0,64,48);const d=wCx.getImageData(0,0,64,48).data,g=new Uint8Array(3072);for(let i=0,j=0;i<d.length;i+=4,j++)g[j]=(d[i]*3+d[i+1]*6+d[i+2])/10;
    if(wPrev){let ch=0;for(let j=0;j<3072;j++)if(Math.abs(g[j]-wPrev[j])>28)ch++;seen=ch>3072*.07}wPrev=g}
