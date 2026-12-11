@@ -88,6 +88,7 @@ td input[type=number]{width:90px}td .th{width:44px;height:44px;border-radius:10p
 .err{color:var(--red);font-weight:700;min-height:22px;font-size:14px}
 @media(max-width:900px){.app{flex-direction:column}.side{width:auto;height:auto;position:static;border-left:0;border-bottom:1px solid var(--line)}.nav{flex-direction:row;overflow-x:auto}.nav button{flex:none;width:auto}.nav .sep{display:none}.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.page{padding:14px}}
 @media(max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.bdg{background:#e0533f;color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:800;margin-inline-start:auto}.simg{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}.simc{border:2px solid #e6e1f0;border-radius:16px;padding:14px;background:#fff}.simc.new{border-color:#f0c04a;background:#fffbf0}.simc.working{border-color:#6c9bd2}.simc .kv{width:100%}.simc .kv td{padding:4px 0;vertical-align:top}.simc .kv td:first-child{color:var(--mut);width:90px}.tag.b{background:#e5effb;color:#2357a0}
 </style>
 </head>
 <body>
@@ -148,6 +149,7 @@ $("logout").onclick=()=>logout();
 const NAV=[
  ["dash","الرئيسية","📊","#e8f1fd",null],
  ["orders","الطلبات","🧾","#e3f4ec","orders"],
+ ["sim","طلبات الشرائح","📶","#f3eafb","sim"],
  ["sep"],
  ["products","المنتجات والأسعار","🏷️","#fff3d9","products"],
  ["offers","العروض والخصومات","🔥","#fbe9ef","offers"],
@@ -162,7 +164,7 @@ const NAV=[
  ["users","المستخدمين والصلاحيات","👥","#f1ecfb","users"],
  ["audit","سجل العمليات","🕘","#eef3f6","users"],
 ];
-function renderNav(){$("nav").innerHTML=NAV.filter(n=>n[0]==="sep"||!n[4]||can(n[4])||(n[0]==="audit"&&can("reports"))).map(n=>n[0]==="sep"?`<div class="sep"></div>`:`<button data-go="${n[0]}" class="${PAGE===n[0]?"on":""}"><i style="background:${n[3]}">${n[2]}</i>${n[1]}</button>`).join("")}
+function renderNav(){$("nav").innerHTML=NAV.filter(n=>n[0]==="sep"||!n[4]||can(n[4])||(n[0]==="audit"&&can("reports"))).map(n=>n[0]==="sep"?`<div class="sep"></div>`:`<button data-go="${n[0]}" class="${PAGE===n[0]?"on":""}"><i style="background:${n[3]}">${n[2]}</i>${n[1]}${n[0]==="sim"&&simNewN?`<span class="bdg">${simNewN}</span>`:""}</button>`).join("")}
 $("nav").onclick=e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)};
 $("reload").onclick=()=>go(PAGE,true);
 async function go(p,force){PAGE=p;renderNav();const n=NAV.find(x=>x[0]===p);$("ttl").textContent=n?n[1]:"";$("page").innerHTML=`<div class="empty">جاري التحميل…</div>`;
@@ -171,7 +173,7 @@ async function go(p,force){PAGE=p;renderNav();const n=NAV.find(x=>x[0]===p);$("t
 async function start(){
   if(!ME){try{ME=await ctl("me")}catch(e){logout(true);return}}
   $("loginV").classList.add("hide");$("appV").classList.remove("hide");$("uname").textContent=ME.name;$("av").textContent=(ME.name||"م").trim()[0];
-  go(location.hash.slice(1)||"dash")}
+  go(location.hash.slice(1)||"dash");simPollStart()}
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==PAGE&&ME)go(h)});
 
 /* ===== loaders ===== */
@@ -360,8 +362,8 @@ VIEWS.devices=async()=>{K=await ctl("list",{table:"ks_kiosks"});const now=Date.n
   $("page").querySelectorAll("[data-ksave]").forEach(b=>b.onclick=async()=>{const tr=b.closest("tr");try{await ctl("patch",{table:"ks_kiosks",id:tr.dataset.id,patch:{branch:tr.querySelector("[data-k=branch]").value.trim()}});toast("✔ انحفظ")}catch(e){toast(e.message)}})};
 
 /* users */
-const PERMS=[["orders","الطلبات والكاشير"],["products","المنتجات والأسعار"],["offers","العروض والهدايا والأكواد"],["ads","البانرات والإعلانات"],["design","الواجهة والألوان"],["settings","التشغيل والدفع والواتساب"],["devices","الأجهزة"],["reports","التقارير وسجل العمليات"],["users","المستخدمين والصلاحيات"]];
-const ROLES={manager:["مدير",PERMS.map(p=>p[0])],purchasing:["مشتريات",["products","offers","ads","design","reports"]],marketing:["تسويق",["offers","ads","design"]],cashier:["كاشير",["orders"]],custom:["مخصص",[]]};
+const PERMS=[["orders","الطلبات والكاشير"],["products","المنتجات والأسعار"],["offers","العروض والهدايا والأكواد"],["ads","البانرات والإعلانات"],["design","الواجهة والألوان"],["settings","التشغيل والدفع والواتساب"],["devices","الأجهزة"],["reports","التقارير وسجل العمليات"],["users","المستخدمين والصلاحيات"],["sim","طلبات الشرائح (STC)"]];
+const ROLES={manager:["مدير",PERMS.map(p=>p[0])],purchasing:["مشتريات",["products","offers","ads","design","reports"]],marketing:["تسويق",["offers","ads","design"]],cashier:["كاشير",["orders","sim"]],custom:["مخصص",[]]};
 VIEWS.users=async()=>{U=await ctl("users_list");
   $("page").innerHTML=`<div class="card"><div class="rowh"><b style="font-size:17px">المستخدمين</b><button class="btn" id="uAdd">+ مستخدم جديد</button></div>
   <p class="hint">كل موظف له اسم مستخدم وكلمة مرور، ويشوف بس الأقسام اللي عنده صلاحيتها. كل تعديل ينسجل باسمه في «سجل العمليات».</p>
@@ -394,6 +396,48 @@ VIEWS.audit=async()=>{AUD=await ctl("audit");
    const p=a.tbl==="ks_products"&&pById(a.row_id);return `<tr><td style="white-space:nowrap">${new Date(a.at).toLocaleString("en-GB")}</td><td><b>${esc(a.uname||"")}</b></td><td><span class="tag">${esc(ACT[a.action]||a.action)}</span></td><td>${esc(TBL[a.tbl]||a.tbl||"")} ${esc(p?p.name:(a.row_id||""))}</td><td style="font-size:12.5px;color:var(--mut);max-width:420px;word-break:break-word">${esc(det.slice(0,300))}</td></tr>`}).join("")||`<tr><td colspan="5" class="empty">لا يوجد</td></tr>`}</tbody></table></div></div>`};
 
 if(TOK)start();
+/* ===== شرائح STC ===== */
+let simNewN=0,SIMR=[],simSeen=+localStorage.getItem("ksc_simseen")||0,simPollT=null,simFil="open";
+async function simctl(action,payload={}){try{return await rpc("ks_sim_ctl",{p_token:TOK,p_action:action,p_payload:payload})}catch(e){if(e.code==="unauthorized")logout(true);throw e}}
+function simBeep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.2);o.start(a.currentTime+t);o.stop(a.currentTime+t+.2)})}catch(e){}}
+async function simPoll(){if(!ME||!can("sim"))return;try{SIMR=await simctl("list",{days:3})}catch(e){return}
+ const nw=SIMR.filter(r=>r.status==="new"),mx=Math.max(0,...SIMR.map(r=>+r.id));
+ simNewN=nw.length;renderNav();
+ document.title=nw.length?`(${nw.length}) طلب شريحة — لوحة التحكم`:"لوحة التحكم";
+ if(mx>simSeen){if(simSeen){simBeep();toast("📶 طلب شريحة جديد: "+(SIMR.find(r=>+r.id===mx)||{}).req_no,5000);try{if(Notification.permission==="granted")new Notification("طلب شريحة STC جديد",{body:(SIMR.find(r=>+r.id===mx)||{}).name||""})}catch(e){}}simSeen=mx;localStorage.setItem("ksc_simseen",mx)}
+ if(PAGE==="sim")drawSim()}
+function simPollStart(){clearInterval(simPollT);if(can("sim")){simPoll();simPollT=setInterval(simPoll,10000);try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}}
+VIEWS.sim=async()=>{SIMR=await simctl("list",{days:7});if(!S.public)await loadS();drawSim()};
+function drawSim(){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#page input,#page textarea"))return;
+ const st={new:["جديد","y"],working:["قيد التفعيل","b"],done:["تم التفعيل","g"],cancelled:["ملغي","r"]},tl={physical:"شريحة عادية",esim:"eSIM",prepaid:"مسبقة الدفع",postpaid:"مفوترة"};
+ const L=SIMR.filter(r=>simFil==="all"||(simFil==="open"?["new","working"].includes(r.status):r.status===simFil));
+ const c=Object.assign({on:true,physical:true,esim:true,postpaid:true,packages:[],note:""},S.public.sim||{});
+ $("page").innerHTML=`<div class="card"><div class="bar"><select id="sF">${[["open","المفتوحة"],["new","جديد"],["working","قيد التفعيل"],["done","تم التفعيل"],["cancelled","ملغي"],["all","الكل"]].map(x=>`<option value="${x[0]}" ${simFil===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select><span class="tag">${L.length} طلب</span><span class="hint" style="margin:0">يتحدث كل 10 ثواني مع تنبيه صوتي للطلبات الجديدة · رقم الهوية ينخفى تلقائياً بعد التفعيل أو الإلغاء</span></div>
+ ${L.length?`<div class="simg">${L.map(r=>{const s=st[r.status]||["?",""];return `<div class="simc ${r.status}"><div class="rowh"><b style="font-size:22px">${esc(r.req_no)}</b><span class="tag ${s[1]}">${s[0]}</span></div>
+  <div class="hint" style="margin:2px 0 8px">${new Date(r.created_at).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} · ${esc(r.kiosk||"")}${r.staff?` · ${esc(r.staff)}`:""}</div>
+  <table class="kv"><tr><td>الاسم</td><td><b>${esc(r.name)}</b></td></tr><tr><td>${r.id_type==="iqama"?"الإقامة":"الهوية"}</td><td><b dir="ltr" style="font-size:18px;letter-spacing:1px">${esc(r.id_number)}</b> ${/^\d{10}$/.test(r.id_number)?`<button class="btn gh sm" data-cp="${esc(r.id_number)}">نسخ</button>`:""}</td></tr>
+  <tr><td>الجوال</td><td dir="ltr" style="text-align:right">${esc(r.phone)} <button class="btn gh sm" data-cp="${esc(r.phone)}">نسخ</button></td></tr><tr><td>النوع</td><td>${tl[r.sim_type]||r.sim_type} · ${tl[r.plan_type]||r.plan_type}</td></tr>
+  <tr><td>الباقة</td><td>${r.package?esc(r.package.name)+(r.package.price!=null&&r.package.price!==""?` — ${n2(r.package.price)} ر.س`:""):"مع الموظف"}</td></tr><tr><td>الرقم</td><td>${r.number_pref==="special"?`⭐ مميز${r.number_note?" — "+esc(r.number_note):""}`:"أي رقم"}</td></tr>
+  ${r.activated_number?`<tr><td>الرقم المفعّل</td><td><b dir="ltr">${esc(r.activated_number)}</b></td></tr>`:""}${r.notes?`<tr><td>ملاحظات</td><td>${esc(r.notes)}</td></tr>`:""}</table>
+  ${["new","working"].includes(r.status)?`<div class="bar" style="margin-top:10px">${r.status==="new"?`<button class="btn" data-ss="working" data-id="${r.id}">أبدأ التفعيل</button>`:""}<input placeholder="الرقم المفعّل 05…" id="an${r.id}" dir="ltr" style="width:150px"><input placeholder="ملاحظة" id="nt${r.id}" class="grow"><button class="btn" style="background:var(--green,#1a9b5a)" data-ss="done" data-id="${r.id}">✓ تم التفعيل</button><button class="btn gh sm" data-ss="cancelled" data-id="${r.id}">إلغاء</button></div>`:""}</div>`}).join("")}</div>`:`<div class="empty">ما فيه طلبات</div>`}</div>
+ <details class="card"><summary><b style="font-size:16px">⚙️ إعدادات قسم الشرائح في الجهاز</b></summary>
+  <div class="bar" style="margin-top:10px"><label><input type="checkbox" id="scOn" ${c.on!==false?"checked":""}> القسم ظاهر في الجهاز</label><label><input type="checkbox" id="scPh" ${c.physical!==false?"checked":""}> شريحة عادية</label><label><input type="checkbox" id="scEs" ${c.esim!==false?"checked":""}> eSIM</label><label><input type="checkbox" id="scPo" ${c.postpaid!==false?"checked":""}> مفوتر</label></div>
+  <label class="f">رسالة بعد الطلب<input id="scNote" value="${esc(c.note||"")}"></label>
+  <p class="hint">الباقات اللي تظهر للعميل — راجع الأسعار مع أسعار STC الحالية قبل التشغيل.</p>
+  <div class="tw"><table><thead><tr><th>الاسم</th><th>الوصف</th><th>السعر شامل الضريبة</th><th>النوع</th><th>ظاهرة</th><th></th></tr></thead><tbody id="scPk">${(c.packages||[]).map((p,i)=>simPkRow(p,i)).join("")}</tbody></table></div>
+  <div class="bar" style="margin-top:8px"><button class="btn gh sm" id="scAdd">+ باقة</button><button class="btn" id="scSave">حفظ الإعدادات</button></div></details>`}
+const simPkRow=(p,i)=>`<tr data-i="${i}" data-pid="${esc(p.id||"")}"><td><input class="pn" value="${esc(p.name||"")}"></td><td><input class="pd" value="${esc(p.desc||"")}"></td><td><input class="pp" type="number" step="0.01" value="${p.price??""}" placeholder="مع الموظف" style="width:110px"></td><td><select class="pl">${[["prepaid","مسبقة"],["postpaid","مفوترة"],["any","الكل"]].map(x=>`<option value="${x[0]}" ${(p.plan||"any")===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select></td><td><input type="checkbox" class="po" ${p.on!==false?"checked":""}></td><td><button class="btn gh sm" data-rm>✕</button></td></tr>`;
+document.addEventListener("change",e=>{if(e.target.id==="sF"){simFil=e.target.value;drawSim()}});
+document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t||PAGE!=="sim")return;
+ if(t.dataset.cp){try{await navigator.clipboard.writeText(t.dataset.cp);toast("✔ انتسخ")}catch(x){}}
+ else if(t.dataset.ss){const id=t.dataset.id,s=t.dataset.ss,an=($("an"+id)||{}).value||"",nt=($("nt"+id)||{}).value||"";
+  if(s==="done"&&an&&!/^05\d{8}$/.test(an.replace(/\D/g,""))){toast("الرقم المفعّل لازم يكون 05xxxxxxxx");return}
+  if(s==="cancelled"&&!confirm("إلغاء الطلب؟"))return;
+  t.disabled=true;try{await simctl("status",{id,status:s,activated_number:an.replace(/\D/g,""),notes:nt});toast(s==="done"?"✔ تم التفعيل":"✔ تحدّث");document.activeElement&&document.activeElement.blur&&document.activeElement.blur();SIMR=await simctl("list",{days:7});drawSim()}catch(x){toast(x.message);t.disabled=false}}
+ else if(t.id==="scAdd"){const tb=$("scPk");tb.insertAdjacentHTML("beforeend",simPkRow({id:"p"+Date.now().toString(36),plan:"prepaid",on:true},tb.children.length))}
+ else if("rm" in t.dataset&&t.closest("#scPk")){t.closest("tr").remove()}
+ else if(t.id==="scSave"){const pk=[...$("scPk").querySelectorAll("tr")].map(r=>({id:r.dataset.pid||("p"+Math.random().toString(36).slice(2,8)),name:r.querySelector(".pn").value.trim(),desc:r.querySelector(".pd").value.trim(),price:r.querySelector(".pp").value===""?null:+r.querySelector(".pp").value,plan:r.querySelector(".pl").value,on:r.querySelector(".po").checked})).filter(p=>p.name);
+  await savePublic({sim:{on:$("scOn").checked,physical:$("scPh").checked,esim:$("scEs").checked,postpaid:$("scPo").checked,note:$("scNote").value.trim(),packages:pk}})}});
 })();
 </script>
 </body>

@@ -387,6 +387,23 @@ main{padding-bottom:150px}
 
 .xf{position:fixed;top:14px;left:14px;z-index:60;display:flex;align-items:center;gap:6px;background:#fff;color:var(--deep);border-radius:16px;padding:10px 16px;font-size:22px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid #dde7ee}.xf span{font-size:16px}
 #pd>.x{display:none}
+
+/* شريحة STC */
+.simb{max-width:760px;width:94vw;max-height:92dvh;overflow:auto;text-align:right}
+.sprog{display:flex;gap:6px;margin-bottom:14px}.sprog span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--mut)}.sprog i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#eee;font-weight:800}
+.sprog .on{color:#4f008c}.sprog .on i{background:#4f008c;color:#fff}.sprog .dn i{background:#1a9b5a;color:#fff}
+.sbody h3{margin:12px 0 8px;color:var(--deep);font-size:calc(21px*var(--fs))}
+.sopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sopt,.spkb{border:2px solid #e2d6ee;background:#fff;border-radius:18px;padding:16px 14px;display:flex;flex-direction:column;gap:4px;text-align:right;box-shadow:0 4px 12px rgba(79,0,140,.08)}
+.sopt b,.spkb b{font-size:calc(18px*var(--fs));color:var(--deep)}.sopt small,.spkb small{color:var(--mut);font-weight:600;font-size:13.5px}.sopt.on,.spkb.on{border-color:#4f008c;background:#f5eefb;box-shadow:0 0 0 3px rgba(79,0,140,.18)}
+.spk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.spkb em{font-style:normal;font-weight:800;color:#4f008c;font-size:20px;margin-top:4px}
+.snote{color:var(--mut);font-weight:600;font-size:14px;margin:10px 0 0}.serr{color:#b4232f;font-weight:700;margin:4px 0}
+.sfld{width:100%;margin-top:10px;border:2px solid #dde7ee;background:#fff;border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;align-items:stretch;text-align:right}.sfld small{color:var(--mut);font-weight:700}.sfld b{font-size:26px;letter-spacing:2px;color:var(--deep);text-align:left}.sfld b span{color:#bbb;font-size:20px;letter-spacing:0}
+.sfld.on{border-color:#4f008c;box-shadow:0 0 0 3px rgba(79,0,140,.15)}.sfld.bad{border-color:#e0533f}
+.spad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.spad button{height:62px;border-radius:14px;background:#f2f0f7;font-size:26px;font-weight:800;color:var(--deep)}.spad button:nth-child(10),.spad button:nth-child(12){font-size:18px;background:#fde8ea;color:#b4232f}
+.srev{list-style:none;margin:0;padding:0}.srev li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed #e4e0f5;font-size:16px}.srev span{color:var(--mut);font-weight:700}
+.sagree{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:700;font-size:15px;line-height:1.5;background:#f7f3fb;border-radius:14px;padding:12px}.sagree input{width:26px;height:26px;flex:0 0 auto;accent-color:#4f008c}
+.sdone{text-align:center}.sdone .ok{width:84px;height:84px;border-radius:50%;background:#1a9b5a;color:#fff;font-size:48px;display:grid;place-items:center;margin:0 auto 10px}.sno{font-size:54px;font-weight:900;color:#4f008c;letter-spacing:4px;margin:6px 0 12px}
+#simOv .btns{margin-top:16px}
 /* تجميع البي سي */
 .pcb{grid-column:1/-1;display:flex;flex-direction:column;gap:12px}
 .pch{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.pch::-webkit-scrollbar{display:none}
@@ -484,6 +501,7 @@ main{padding-bottom:150px}
   <div class="phone" id="ph"></div><div class="pad" id="pad"></div>
   <div class="btns"><button class="btn gh" data-close="phOv">رجوع</button><button class="btn" id="phOk" disabled>التالي</button></div>
 </div></div>
+<div class="ov" id="simOv"><div class="box simb" id="simBody"></div></div>
 <!-- الدفع -->
 <div class="ov" id="payOv"><div class="box">
   <h2>كيف تبي تدفع؟</h2><p id="payTot"></p>
@@ -696,12 +714,57 @@ function pcPick(id){const [k]=PC_[pcStep];if(k==="fan"){const s=new Set(PCS.fan|
 function pcTryAdd(){const miss=PC_.some(([kk])=>kk!=="fan"&&pcEss(kk)&&!PCS[kk]);if(miss&&!pcWarn){pcWarn=true;renderGrid();setTimeout(()=>document.querySelector(".pcw")?.scrollIntoView({block:"center"}),0);return}pcAdd()}
 function pcAdd(){pcWarn=false;const ids=[];PC_.forEach(([k])=>{if(k==="fan")ids.push(...(PCS.fan||[]));else if(PCS[k])ids.push(PCS[k])});ids.forEach(id=>add(id,1,true));renderAll();toast("🛠️ انضافت التجميعة كاملة لطلبك");PCS={};pcStep=0;renderGrid()}
 
+/* ===== شريحة STC (كشك مساعد) ===== */
+let SIM={},simStep=0,simField="id";
+const SIMC=()=>Object.assign({on:true,physical:true,esim:true,postpaid:true,packages:[],note:"بعد الطلب توجّه للموظف للبصمة والدفع واستلام الشريحة"},PUB.sim||{});
+function simIdOk(n){if(!/^[12]\d{9}$/.test(n))return false;let s=0;for(let i=0;i<10;i++){let d=+n[i];if(i%2===0){d*=2;s+=Math.floor(d/10)+d%10}else s+=d}return s%10===0}
+function simOpen(){SIM={sim_type:"",plan_type:"",package:null,name:"",id_number:"",phone:"",number_pref:"random",number_note:"",ok:false};simStep=0;simField="id";$("simOv").classList.add("on");simRender();wake()}
+function simPk(){const c=SIMC();return (c.packages||[]).filter(p=>p.on!==false&&(p.plan==="any"||!p.plan||p.plan===SIM.plan_type))}
+function simRender(){const c=SIMC(),st=["نوع الشريحة","الباقة","بياناتك","الرقم","المراجعة"];let h="";
+ const prog=`<div class="sprog">${st.map((t,i)=>`<span class="${i<simStep?"dn":i===simStep?"on":""}"><i>${i<simStep?"✓":i+1}</i>${t}</span>`).join("")}</div>`;
+ if(simStep===0){h=`<h3>وش نوع الشريحة؟</h3><div class="sopts">${c.physical!==false?`<button class="sopt${SIM.sim_type==="physical"?" on":""}" data-sim-t="physical"><b>📶 شريحة عادية</b><small>تستلمها من الموظف</small></button>`:""}${c.esim!==false?`<button class="sopt${SIM.sim_type==="esim"?" on":""}" data-sim-t="esim"><b>📲 شريحة إلكترونية eSIM</b><small>بدون شريحة — تأكد إن جوالك يدعمها</small></button>`:""}</div>
+  <h3>طريقة الدفع للخط</h3><div class="sopts"><button class="sopt${SIM.plan_type==="prepaid"?" on":""}" data-sim-p="prepaid"><b>💳 مسبقة الدفع (سوا)</b><small>تشحن وقت ما تبي</small></button>${c.postpaid!==false?`<button class="sopt${SIM.plan_type==="postpaid"?" on":""}" data-sim-p="postpaid"><b>🧾 مفوترة</b><small>فاتورة شهرية</small></button>`:""}</div>`}
+ if(simStep===1){const pk=simPk();h=`<h3>اختر الباقة</h3>${pk.length?`<div class="spk">${pk.map(p=>`<button class="spkb${SIM.package&&SIM.package.id===p.id?" on":""}" data-sim-k="${esc(p.id)}"><b>${esc(p.name)}</b>${p.desc?`<small>${esc(p.desc)}</small>`:""}<em>${p.price!=null&&p.price!==""?sar(p.price):"يحددها الموظف"}</em></button>`).join("")}</div><p class="snote">الأسعار شاملة الضريبة وقد تتغير حسب عروض الشركة — الموظف يأكد لك السعر النهائي</p>`:`<p class="snote">اختيار الباقة يكون مع الموظف</p>`}`}
+ if(simStep===2){const f=(k,l,ph,v,bad)=>`<button class="sfld${simField===k?" on":""}${bad?" bad":""}" data-sim-f="${k}"><small>${l}</small><b dir="ltr">${v?esc(v):`<span>${ph}</span>`}</b></button>`;
+  const idBad=SIM.id_number.length===10&&!simIdOk(SIM.id_number),phBad=SIM.phone.length===10&&!/^05\d{8}$/.test(SIM.phone);
+  h=`<h3>بياناتك</h3><input class="cname" id="simName" placeholder="الاسم الثلاثي كما في الهوية" maxlength="60" value="${esc(SIM.name)}" autocomplete="off">
+  ${f("id","رقم الهوية الوطنية أو الإقامة","10 أرقام",SIM.id_number,idBad)}${idBad?`<p class="serr">رقم الهوية غير صحيح — تأكد منه</p>`:""}
+  ${f("phone","رقم جوال للتواصل","05xxxxxxxx",SIM.phone,phBad)}${phBad?`<p class="serr">رقم الجوال لازم يبدأ بـ 05</p>`:""}
+  <div class="spad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"مسح"].map(k=>`<button data-sim-d="${k}">${k}</button>`).join("")}</div>`}
+ if(simStep===3){h=`<h3>الرقم الجديد</h3><div class="sopts"><button class="sopt${SIM.number_pref==="random"?" on":""}" data-sim-n="random"><b>🎲 أي رقم متاح</b><small>الأسرع</small></button><button class="sopt${SIM.number_pref==="special"?" on":""}" data-sim-n="special"><b>⭐ رقم مميز</b><small>قد يكون عليه رسوم إضافية</small></button></div>
+  ${SIM.number_pref==="special"?`<input class="cname" id="simNote" placeholder="مثال: أرقام فيها 777 أو آخره 2026" maxlength="60" value="${esc(SIM.number_note)}">`:""}`}
+ if(simStep===4){const tl={physical:"شريحة عادية",esim:"eSIM",prepaid:"مسبقة الدفع",postpaid:"مفوترة"};
+  h=`<h3>راجع طلبك</h3><ul class="srev"><li><span>الشركة</span><b>STC</b></li><li><span>النوع</span><b>${tl[SIM.sim_type]} · ${tl[SIM.plan_type]}</b></li><li><span>الباقة</span><b>${SIM.package?esc(SIM.package.name)+(SIM.package.price!=null&&SIM.package.price!==""?" — "+sar(SIM.package.price):""):"مع الموظف"}</b></li><li><span>الاسم</span><b>${esc(SIM.name)}</b></li><li><span>الهوية</span><b dir="ltr">******${SIM.id_number.slice(-4)}</b></li><li><span>الجوال</span><b dir="ltr">${SIM.phone}</b></li><li><span>الرقم</span><b>${SIM.number_pref==="special"?"مميز"+(SIM.number_note?" — "+esc(SIM.number_note):""):"أي رقم متاح"}</b></li></ul>
+  <label class="sagree"><input type="checkbox" id="simAgree" ${SIM.ok?"checked":""}> أوافق على استخدام بياناتي لتفعيل الشريحة فقط، وأعرف إن التفعيل يحتاج بصمتي عند الموظف</label>
+  <p class="snote">📌 جهّز هويتك الأصلية — البصمة والدفع عند الموظف</p>`}
+ const can=simCan();
+ $("simBody").innerHTML=prog+`<div class="sbody">${h}</div><div class="btns"><button class="btn gh" data-sim-back>${simStep?"→ السابق":"إلغاء"}</button><button class="btn" data-sim-next ${can?"":"disabled"}>${simStep===4?"أرسل الطلب":"التالي ←"}</button></div>`;
+ const nm=$("simName");if(nm)nm.oninput=()=>{SIM.name=nm.value;const b=document.querySelector("[data-sim-next]");if(b)b.disabled=!simCan()};
+ const nt=$("simNote");if(nt)nt.oninput=()=>{SIM.number_note=nt.value};
+ const ag=$("simAgree");if(ag)ag.onchange=()=>{SIM.ok=ag.checked;document.querySelector("[data-sim-next]").disabled=!simCan()}}
+function simCan(){if(simStep===0)return !!(SIM.sim_type&&SIM.plan_type);if(simStep===1)return !simPk().length||!!SIM.package;if(simStep===2)return SIM.name.trim().split(/\s+/).length>=2&&simIdOk(SIM.id_number)&&/^05\d{8}$/.test(SIM.phone);if(simStep===3)return true;return SIM.ok}
+async function simSubmit(){$("simBody").innerHTML=`<h2>جاري إرسال طلبك…</h2><div class="spin"></div>`;let res;
+ try{if(LIVE)res=await rpc("ks_sim_request",{p:{carrier:"stc",sim_type:SIM.sim_type,plan_type:SIM.plan_type,package:SIM.package,name:SIM.name.trim(),id_number:SIM.id_number,phone:SIM.phone,number_pref:SIM.number_pref,number_note:SIM.number_note,kiosk:KIOSK}});else res={req_no:"S"+String(Date.now()).slice(-5)}}
+ catch(e){const m=String(e.message||e);$("simBody").innerHTML=`<h2>ما قدرنا نرسل الطلب</h2><p>${/too_many/.test(m)?"فيه طلبات كثيرة بنفس البيانات — كلم الموظف":/bad_id/.test(m)?"رقم الهوية غير صحيح":"تأكد من الاتصال أو كلم الموظف"}</p><div class="btns"><button class="btn gh" data-close="simOv">إغلاق</button><button class="btn" data-sim-retry>حاول مرة ثانية</button></div>`;return}
+ beep&&beep();$("simBody").innerHTML=`<div class="sdone"><div class="ok">✓</div><h2>تم استلام طلبك</h2><p>رقم طلبك</p><div class="sno" dir="ltr">${esc(res.req_no)}</div><p>${esc(SIMC().note)}</p><p class="snote">📌 لا تنسى هويتك الأصلية</p><button class="btn" data-close="simOv">تمام</button></div>`;
+ clearTimeout(simOpen.t);simOpen.t=setTimeout(()=>{if($("simOv").classList.contains("on")&&document.querySelector(".sdone"))$("simOv").classList.remove("on")},45000)}
+document.addEventListener("click",e=>{const b=e.target.closest("#simOv button");if(!b)return;const d=b.dataset;
+ if(d.simT){SIM.sim_type=d.simT;simRender()}else if(d.simP){SIM.plan_type=d.simP;SIM.package=null;simRender()}
+ else if(d.simK){SIM.package=simPk().find(p=>p.id===d.simK)||null;simRender()}
+ else if(d.simF){simField=d.simF;simRender()}
+ else if(d.simD!=null){const k=simField==="id"?"id_number":"phone";let v=SIM[k];if(d.simD==="⌫")v=v.slice(0,-1);else if(d.simD==="مسح")v="";else if(v.length<10)v+=d.simD;SIM[k]=v;if(k==="id_number"&&v.length===10&&simIdOk(v)&&!SIM.phone)simField="phone";simRender()}
+ else if(d.simN){SIM.number_pref=d.simN;simRender()}
+ else if("simBack" in d){if(simStep===0)$("simOv").classList.remove("on");else{simStep--;simRender()}}
+ else if("simNext" in d){if(!simCan())return;if(simStep===4)simSubmit();else{simStep++;simRender()}}
+ else if("simRetry" in d){simStep=4;simRender()}});
+
 function goBack(){if(cat==="__pc"&&!q&&pcStep>0){pcStep--;renderGrid();$("main").scrollTop=0;return}if(cat==="__cases"&&!q&&(cModel||cBrand)){if(cModel)cModel="";else cBrand="";renderGrid();$("main").scrollTop=0;return}if(sub){sub="";renderGrid();$("main").scrollTop=0;return}if(q){q="";$("q").value="";if(cat==="all"&&!goBack.c){goHome();return}renderGrid();return}goHome()}
 function buildCats(){CATS=[...new Set(P.map(p=>p.category).filter(Boolean))].sort((a,b)=>((ORDER.indexOf(a)+99)%99)-((ORDER.indexOf(b)+99)%99));
   const nOff=P.filter(p=>isOff(p)).length,cnt=c=>P.filter(p=>p.category===c).length;
   $("tiles").innerHTML=`<button class="tile hot" data-c="offers"><span class="ic">${I.offers}</span><span class="lb"><b>العروض والخصومات</b><small>${ar(O.length+B.length)} عروض · ${ar(nOff)} منتج عليه خصم</small></span><span class="go2">${I.arrow}</span></button>
   ${(()=>{const cs=P.filter(isCase);if(cs.length<3)return"";const im=cs.filter(p=>p.image_url).slice(0,4);return `<button class="tile ph2 csT" data-c="__cases" style="--ic:#0f8a8a;--icb:#e2f4f3">${im.length===4?`<span class="col">${im.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.case}</span></span>`}<span class="lb"><b>الجرابات</b><small>اختر جهازك</small></span></button>`})()}
   ${(()=>{const ps=["cpu","mb","gpu","case"].map(k=>P.find(p=>pcType(p)===k&&p.image_url)).filter(Boolean);if(P.filter(p=>pcType(p)==="cpu").length<1)return"";return `<button class="tile ph2" data-c="__pc" style="--ic:#5b3fd1;--icb:#ece8fb">${ps.length===4?`<span class="col">${ps.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.pc}</span></span>`}<span class="lb"><b>جمّع جهازك</b><small>بي سي قطعة قطعة</small></span></button>`})()}
+  ${SIMC().on!==false?`<button class="tile ph2" data-sim-open style="--ic:#4f008c;--icb:#efe6f7"><span class="pic"><span class="ic" style="font-size:40px">📶</span></span><span class="lb"><b>شريحة STC</b><small>اطلب شريحتك بنفسك</small></span></button>`:""}
   <button class="tile ph2" data-c="all">${(()=>{const L=CATS.map(repOf).filter(Boolean).slice(0,4);return L.length===4?`<span class="col">${L.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.all}</span></span>`})()}<span class="lb"><b>كل المنتجات</b><small>${ar(P.length)} منتج</small></span></button>`+
   CATS.map(c=>{const p=repOf(c);return p?`<button class="tile ph2" data-c="${esc(c)}" style="${catCol(c)}"><span class="pic"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`
    :`<button class="tile" data-c="${esc(c)}" style="${catCol(c)}"><span class="ic">${catIc(c)}</span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`}).join("")+
@@ -867,6 +930,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
   if(d.open){openPd(d.open);return}
   if(d.c){q="";$("q").value="";showList(d.c);return}
   if(d.cb){cBrand=d.cb;cModel="";renderGrid();$("main").scrollTop=0;return}
+  if("simOpen" in d){simOpen();return}
   if(d.pcs!=null){pcWarn=false;pcStep=+d.pcs;renderGrid();$("main").scrollTop=0;return}
   if(d.pcp){pcPick(d.pcp);return}
   if("pcadd" in d){pcTryAdd();return}
@@ -1068,7 +1132,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1796867735";
+const BUILD="1797029943";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
