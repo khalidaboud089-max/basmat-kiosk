@@ -437,6 +437,23 @@ main{padding-bottom:150px}
 .tpr{display:flex;justify-content:space-between;align-items:center;margin-top:auto}.tpr b{font-size:18px;color:var(--deep)}.tpr del{display:block;font-size:12px;color:var(--mut)}.tpr .add{width:44px;height:44px;border-radius:14px;font-size:24px}.tpr em{font-style:normal;font-weight:800;color:#1a9b5a}
 .tp .rk{position:absolute;top:8px;right:8px;z-index:2;font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#fff;color:var(--deep);border:2px solid #f3d7a8;font-size:14px}
 .tp .rk.g0{background:linear-gradient(135deg,#f9d976,#e6a400);color:#fff;border:0}.tp .rk.g1{background:linear-gradient(135deg,#e6e9ee,#9aa5b1);color:#fff;border:0}.tp .rk.g2{background:linear-gradient(135deg,#f0b27a,#b8692f);color:#fff;border:0}
+
+/* واجهة العرض المتحركة */
+.shw{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.shw:empty{display:none}
+.sp{position:relative;border-radius:24px;padding:14px 14px 12px;min-height:330px;display:flex;flex-direction:column;gap:6px;overflow:hidden;background:linear-gradient(170deg,#fff 0%,#f3f7fa 100%);border:2px solid #dde7ee;box-shadow:0 12px 26px rgba(15,61,86,.14);cursor:pointer}
+.sp.hot{background:linear-gradient(170deg,#fff7ea 0%,#fff 60%);border-color:#f3d7a8}.sp.off{background:linear-gradient(170deg,#fdeceb 0%,#fff 60%);border-color:#f4c2bd}.sp.new{background:linear-gradient(170deg,#eaf6ff 0%,#fff 60%);border-color:#bfdcf3}.sp.gm{background:linear-gradient(170deg,#ecebff 0%,#fff 60%);border-color:#cbc6f6}.sp.mx{background:linear-gradient(170deg,#e9f7f0 0%,#fff 60%);border-color:#bfe5d1}
+.sp .sl{align-self:flex-start;font-weight:800;font-size:13.5px;background:#fff;border-radius:99px;padding:4px 12px;box-shadow:0 2px 8px rgba(0,0,0,.08);color:var(--deep)}
+.sp .si{height:170px;position:relative}.sp .si img{position:absolute;inset:2%;width:96%;height:96%;object-fit:contain;mix-blend-mode:multiply}
+.sp b{font-size:calc(16px*var(--fs));color:var(--deep);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sp p{margin:0;font-size:14px;font-weight:700;color:#127a4a}
+.sp .spr{display:flex;align-items:baseline;gap:8px;margin-top:auto}.sp .spr em{font-style:normal;font-weight:900;font-size:22px;color:var(--deep)}.sp .spr del{color:var(--mut);font-size:13px}
+.sp .dots{position:absolute;left:14px;bottom:16px;display:flex;gap:4px}.sp .dots i{width:6px;height:6px;border-radius:99px;background:#c9d6df}.sp .dots i.on{width:16px;background:var(--deep)}
+.sp.in>*{animation:spIn .55s ease both}.sp.in .si{animation-delay:.05s}.sp.in b{animation-delay:.1s}.sp.in p{animation-delay:.15s}
+@keyframes spIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tile.hot.slim{padding:10px 16px;gap:12px;box-shadow:0 8px 18px rgba(15,61,86,.18)}.tile.hot.slim .ic{width:44px;height:44px}.tile.hot.slim .ic svg{width:26px;height:26px}.tile.hot.slim .lb b{font-size:calc(18px*var(--fs))}.tile.hot.slim .go2{width:36px;height:36px}.tile.hot.slim::after{display:none}
+/* طلعات */
+.trh{grid-column:1/-1;background:linear-gradient(135deg,#b5651d,#e0a15a);color:#fff;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}.trh b{font-size:calc(22px*var(--fs))}.trh span{font-weight:600;opacity:.95}
+.trs{grid-column:1/-1;margin:10px 4px 0;font-size:18px;color:#8a4a12}
 /* تجميع البي سي */
 .pcb{grid-column:1/-1;display:flex;flex-direction:column;gap:12px}
 .pch{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.pch::-webkit-scrollbar{display:none}
@@ -605,7 +622,7 @@ async function load(){
       rest("ks_products?select=id,barcode,name,category,brand,price,old_price,qty,image_url,featured,sort,salla_id,crystal_code,no_discount,no_gift,max_qty&active=eq.true&order=sort.asc,name.asc&limit=3000"),
       rest("ks_bundles?select=*&active=eq.true"),rest("ks_ads?select=*&active=eq.true&order=sort.asc"),
       rest("ks_offers?select=*&active=eq.true&order=sort.asc").catch(()=>[]),rest("ks_settings?select=value&key=eq.public")]);
-    P=p.map(x=>({...x,price:+x.price}));B=b;A=a;O=o||[];PUB=(s[0]&&s[0].value)||{};LIVE=true;rpc("ks_top_products",{p_days:60}).then(t=>{TOPN=t||[];renderTop()}).catch(()=>{});
+    P=p.map(x=>({...x,price:+x.price}));B=b;A=a;O=o||[];PUB=(s[0]&&s[0].value)||{};LIVE=true;rpc("ks_top_products",{p_days:60}).then(t=>{TOPN=t||[];renderTop();shwStart()}).catch(()=>{});
   }catch(e){
     const d=demoDB();P=d.products.filter(x=>x.active!==false);B=d.bundles.filter(x=>x.active);A=d.ads.filter(x=>x.active);O=d.offers.filter(x=>x.active);PUB=d.settings.public;COUP=d.settings.coupons||[];LIVE=false;
   }
@@ -817,16 +834,45 @@ document.addEventListener("click",e=>{const b=e.target.closest("#simOv button");
 function goBack(){if(cat==="__pc"&&!q&&pcStep>0){pcStep--;renderGrid();$("main").scrollTop=0;return}if(cat==="__cases"&&!q&&(cModel||cFam||cBrand||cPlat)){if(cModel)cModel="";else if(cFam)cFam="";else if(cBrand){cBrand=cBrand==="__all"||!cPlat?(cPlat="",""):""}else cPlat="";renderGrid();$("main").scrollTop=0;return}if(sub){sub="";renderGrid();$("main").scrollTop=0;return}if(q){q="";$("q").value="";if(cat==="all"&&!goBack.c){goHome();return}renderGrid();return}goHome()}
 const PSRE=/بلايستيشن|playstation|\bps\s?[45]\b|dualsense|شريط لعبة/i;
 function splitCat(p){if(p.category==="ألعاب وبلايستيشن")p.category=PSRE.test(p.name||"")||/^(sony|ea sports|rockstar games|mojang studios)$/i.test(p.brand||"")?"بلايستيشن والأشرطة":"ألعاب"}
+/* ===== واجهة العرض المتحركة (صورتين فوق العروض) ===== */
+const WHY=[[/(\d{2,3})\s*(?:واط|w\b)/i,m=>`شحن سريع بقوة ${m[1]} واط`],[/ماج|magsafe|mag\s?click/i,"يثبت مغناطيسياً ويشحن لاسلكي"],[/مقاوم للصدمات|حماية عسكرية|اكستريم|armor/i,"يحمي جوالك من الصدمات والطيحات"],[/شفاف|clear/i,"يحمي جوالك ويبيّن لونه الأصلي"],
+ [/عزل|anc|noise/i,"عزل للضوضاء وتركيز أعلى"],[/بلايستيشن 5 (سليم|برو)|ps5 (slim|pro)/i,"ألعاب الجيل الجديد بسرعة وجودة عالية"],[/dualsense|يد تحكم/i,"اهتزاز ذكي وإحساس حقيقي باللعب"],[/مكبر صوت|سبيكر|boombox/i,"صوت قوي يملا الجلسة"],[/بلوتوث|لاسلكي|wireless|tws/i,"بدون أسلاك وبراحة طول اليوم"],
+ [/شريط لعبة|لعبة .*بلايستيشن|fc ?2\d|gta/i,"متعة لساعات مع ربعك"],[/سكوشي/i,"يريّح الأعصاب ويخفف التوتر"],[/باور بانك|power ?bank|mah|ملي امبير|مللي أمبير/i,"طاقة إضافية معك وين ما رحت"],[/كرسي|كراسي/i,"جلسة مريحة وسهل الطي والحمل"],[/إضاءة|اضاءة|فانوس|عقد/i,"أجواء حلوة للجلسة والكشتة"],[/كيبل|cable|سلك/i,"متين ويشحن وينقل بسرعة"],
+ [/ساعة|watch/i,"تتابع صحتك ونشاطك كل يوم"],[/سماع|earbuds|headphone/i,"صوت نقي وراحة في الأذن"],[/بروجكتر|projector/i,"سينما في بيتك بضغطة زر"],[/كاميرا|camera/i,"تراقب بيتك من جوالك"],[/درون|drone/i,"طيران ممتع وحركات بهلوانية"],
+ [/شاشة (ألعاب|العاب)|monitor|\d{3}hz/i,"حركة ناعمة وصورة واضحة باللعب"],[/كرت شاشة|rtx/i,"أداء قوي لأحدث الألعاب"],[/حماية|جراب|كفر/i,"حماية أنيقة تناسب جوالك"]];
+const WHYC={"شواحن وكيابل":"شحن آمن وسريع لأجهزتك","سماعات":"صوت واضح وراحة طويلة","إكسسوارات":"لمسة عملية لجهازك","ساعات ذكية":"تتابع يومك من معصمك","المنزل الذكي":"بيتك أذكى وأسهل","كمبيوتر وجيمنج":"تجهيزات قوية للقيمرز","بلايستيشن والأشرطة":"متعة اللعب بأعلى مستوى","ألعاب":"ضحك ومتعة للكبار والصغار","جوالات وتابلت":"أداء وتصوير يستاهل","باقات التوفير":"توفير أكثر بباقة وحدة"};
+function whyOf(p){if(p.why)return p.why;const n=p.name||"";for(const [r,t] of WHY){const m=n.match(r);if(m)return typeof t==="function"?t(m):t}return WHYC[p.category]||"جودة مضمونة وسعر يستاهل"}
+let SHW=null,shwT=null;
+function shwLists(){const ok=p=>p&&p.image_url&&!(p.qty!=null&&p.qty<=0);const top=(TOPN||[]).map(t=>byId(t.id)).filter(ok),off=P.filter(p=>ok(p)&&isOff(p)),neu=P.filter(ok).slice().sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||""))).slice(0,12),
+ games=P.filter(p=>ok(p)&&/بلايستيشن|ألعاب/.test(p.category||"")),feat=P.filter(p=>ok(p)&&p.featured),mix=P.filter(ok).filter((p,i)=>i%7===0).slice(0,12);
+ const tag=(L,lb,cl)=>L.slice(0,8).map(p=>({p,lb,cl}));const il=(...ls)=>{const o=[],seen=new Set();for(let i=0;i<12;i++)ls.forEach(l=>{const x=l[i];if(x&&!seen.has(x.p.id)){seen.add(x.p.id);o.push(x)}});return o};
+ return [il(tag(top.length?top:feat,"🔥 الأكثر طلباً","hot"),tag(off,"🏷️ عليه عرض","off")),il(tag(neu,"✨ جديد عندنا","new"),tag(games,"🎮 للقيمرز","gm"),tag(mix,"💡 ممكن يعجبك","mx"))]}
+function shwSlide(i){const el=document.querySelectorAll("#shw .sp")[i];if(!el||!SHW[i].length)return;const k=(SHW.k[i]=(SHW.k[i]+1)%SHW[i].length),{p,lb,cl}=SHW[i][k],was=pctOf(p)?p.price:(+p.old_price>p.price?+p.old_price:0);
+ el.dataset.open=p.id;el.className="sp "+cl;el.innerHTML=`<span class="sl">${lb}</span><span class="si"><img src="${esc(p.image_url)}" alt="" onerror="this.style.visibility='hidden'"></span><b>${esc((p.name||"").replace(/^[^-]{1,22}\s-\s/,""))}</b><p>✓ ${esc(whyOf(p))}</p><span class="spr"><em>${sar(unit(p))}</em>${was?`<del>${sar(was)}</del>`:""}</span><span class="dots">${SHW[i].slice(0,Math.min(SHW[i].length,8)).map((_,j)=>`<i class="${j===k%8?"on":""}"></i>`).join("")}</span>`;
+ el.classList.remove("in");void el.offsetWidth;el.classList.add("in")}
+function shwStart(){const box=$("shw");if(!box)return;SHW=shwLists();SHW.k=[-1,-1];if(!SHW[0].length&&!SHW[1].length){box.innerHTML="";return}
+ box.innerHTML=`<article class="sp" data-open=""></article><article class="sp" data-open=""></article>`;shwSlide(0);shwSlide(1);clearInterval(shwT);let t=0;
+ shwT=setInterval(()=>{if(view!=="home"||!$("attract").classList.contains("hide"))return;shwSlide(t%2);t++},3000)}
+/* ===== طلعات وكشتات ===== */
+const TRIP_X=/العاب|ألعاب|gaming|قيمنق|argb|rgb|سيلفي|ماجسيف|ماج سيف|مبرد|كيبل تمديد|كيس /i;
+const TRIP_B=[[/كرسي|كراسي|طقم جلسة|طاولة|خيمة|فرشة|مفرش|بساط/i,0],[/إضاءة|اضاءة|عقد إضاءة|عقد اضاءة|فانوس|لمبة|كشاف|\bled\b|ليدات/i,1]];
+const TRIP_E=/باور بانك|power ?bank|شاحن سيارة|بكج سفر|بكج السيارة|شاحن سفر|مكبر صوت|سبيكر|boombox|xtreme|track38|مروحة|ثلاجة|ترمس|كشاف/i;
+function tripOf(p){const n=(p.name||"")+" "+(p.brand||"");if(TRIP_X.test(n)||/كمبيوتر|بلايستيشن|ألعاب/.test(p.category||""))return TRIP_E.test(n)&&!/كمبيوتر/.test(p.category||"")?[1,9]:null;
+ for(const [r,o] of TRIP_B)if(r.test(n))return [0,o];return TRIP_E.test(n)?[1,/باور بانك|power ?bank/i.test(n)?0:/مكبر|سبيكر|boombox|xtreme|track/i.test(n)?1:2]:null}
+function tripList(){return P.map(p=>[p,tripOf(p)]).filter(x=>x[1]&&!(x[0].qty!=null&&x[0].qty<=0)).sort((a,b)=>a[1][0]-b[1][0]||a[1][1]-b[1][1]||(+b[0].featured||0)-(+a[0].featured||0)).map(x=>x[0])}
+function renderTrip(){const L=tripList(),bs=L.filter(p=>tripOf(p)[0]===0),ex=L.filter(p=>tripOf(p)[0]===1);
+ return `<div class="trh"><b>⛺ جهّز طلعتك</b><span>${bs.length?"ابدأ بالأساسيات وبعدها الإضافات اللي تريّحك في البر":"الكراسي والإضاءة توصل قريب — هذي إضافات تفيدك في الطلعة"}</span></div>`+
+  (bs.length?`<h4 class="trs">🪑 الأساسيات — كراسي وطاولات وإضاءة</h4>${bs.map(card).join("")}`:"")+(ex.length?`<h4 class="trs">🔋 إضافات تفيدك في الطلعة</h4>${ex.map(card).join("")}`:"")}
 function renderTop(){const el=$("topS");if(!el)return;const ok=p=>p&&!(p.qty!=null&&p.qty<=0)&&p.image_url&&!isCase(p)||p&&isCase(p)&&p.image_url&&!(p.qty!=null&&p.qty<=0);const seen=new Set(),L=[];const push=p=>{if(ok(p)&&!seen.has(p.id)&&L.length<10){seen.add(p.id);L.push(p)}};
  (TOPN||[]).forEach(t=>push(byId(t.id)));P.filter(p=>p.featured).forEach(push);P.filter(p=>isOff(p)).sort((a,b)=>(pctOf(b)||0)-(pctOf(a)||0)).forEach(push);
  if(L.length<4){el.innerHTML="";return}
  el.innerHTML=`<div class="toph"><span>🔥</span><b>الأكثر طلباً</b><small>اللي يطلبونه عملاءنا</small></div><div class="topr">${L.map((p,i)=>{const n=cart[p.id]||0,was=pctOf(p)?p.price:(+p.old_price>p.price?+p.old_price:0);return `<article class="tp" data-open="${esc(p.id)}"><i class="rk${i<3?" g"+i:""}">${i+1}</i><span class="tim"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><h4>${esc(p.name)}</h4><div class="tpr"><span><b>${sar(unit(p))}</b>${was?`<del>${sar(was)}</del>`:""}</span>${n?`<em>${ar(n)} ✓</em>`:`<button class="add" data-add="${esc(p.id)}" aria-label="أضف">+</button>`}</div></article>`}).join("")}</div>`}
-function buildCats(){P.forEach(splitCat);setTimeout(renderTop,0);CATS=[...new Set(P.map(p=>p.category).filter(Boolean))].sort((a,b)=>((ORDER.indexOf(a)+99)%99)-((ORDER.indexOf(b)+99)%99));
+function buildCats(){P.forEach(splitCat);setTimeout(()=>{renderTop();shwStart()},0);CATS=[...new Set(P.map(p=>p.category).filter(Boolean))].sort((a,b)=>((ORDER.indexOf(a)+99)%99)-((ORDER.indexOf(b)+99)%99));
   const nOff=P.filter(p=>isOff(p)).length,cnt=c=>P.filter(p=>p.category===c).length;
   $("tiles").innerHTML=`  <button class="tile ph2" data-c="all">${(()=>{const L=CATS.map(repOf).filter(Boolean).slice(0,4);return L.length===4?`<span class="col">${L.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.all}</span></span>`})()}<span class="lb"><b>كل المنتجات</b><small>${ar(P.length)} منتج</small></span></button>
   ${(()=>{const ps=["cpu","mb","gpu","case"].map(k=>P.find(p=>pcType(p)===k&&p.image_url)).filter(Boolean);if(P.filter(p=>pcType(p)==="cpu").length<1)return"";return `<button class="tile ph2" data-c="__pc" style="--ic:#5b3fd1;--icb:#ece8fb">${ps.length===4?`<span class="col">${ps.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.pc}</span></span>`}<span class="lb"><b>جمّع جهازك</b><small>بي سي قطعة قطعة</small></span></button>`})()}
   ${SIMC().on!==false?`<button class="tile ph2" data-sim-open style="--ic:#4f008c;--icb:#efe6f7"><span class="pic"><span class="ic" style="font-size:40px">📶</span></span><span class="lb"><b>شريحة STC</b><small>اطلب شريحتك بنفسك</small></span></button>`:""}
-<button class="tile hot" data-c="offers"><span class="ic">${I.offers}</span><span class="lb"><b>العروض والخصومات</b><small>${ar(O.length+B.length)} عروض · ${ar(nOff)} منتج عليه خصم</small></span><span class="go2">${I.arrow}</span></button>
+${tripList().length>=3?`<button class="tile ph2" data-c="__trip" style="--ic:#b5651d;--icb:#fbefe2">${(()=>{const L=tripList().filter(p=>p.image_url).slice(0,4);return L.length===4?`<span class="col">${L.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic" style="font-size:40px">⛺</span></span>`})()}<span class="lb"><b>طلعات وكشتات</b><small>كل اللي تحتاجه للبر</small></span></button>`:""}<div class="shw" id="shw"></div><button class="tile hot slim" data-c="offers"><span class="ic">${I.offers}</span><span class="lb"><b>العروض والخصومات</b><small>${ar(O.length+B.length)} عروض · ${ar(nOff)} منتج عليه خصم</small></span><span class="go2">${I.arrow}</span></button>
   ${(()=>{const cs=P.filter(isCase);if(cs.length<3)return"";const im=cs.filter(p=>p.image_url).slice(0,4);return `<button class="tile ph2 csT" data-c="__cases" style="--ic:#0f8a8a;--icb:#e2f4f3">${im.length===4?`<span class="col">${im.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.case}</span></span>`}<span class="lb"><b>الجرابات</b><small>اختر جهازك</small></span></button>`})()}
 `+
   CATS.map(c=>{const p=repOf(c);return p?`<button class="tile ph2" data-c="${esc(c)}" style="${catCol(c)}"><span class="pic"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`
@@ -837,9 +883,9 @@ function goHome(){sub="";view="home";$("shop").classList.remove("inlist");q="";$
 const img=p=>p&&p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="ph">${catIc(p&&p.category)}</span>`;
 function wrOf(p){const w=Object.assign({on:true,text:"ضمان سنتين",off:["باقات التوفير","ألعاب"]},PUB.warranty||{});if(!w.on||(w.off||[]).includes(p.category))return"";return (w.cats&&w.cats[p.category])||w.text}
 function tags(p){const t=[];const b=bogoOf(p),o=pctOf(p),bn=bundleFor(p.id);if(b)t.push(`<span class="tg g">${esc(bogoLbl(b))}</span>`);if(o)t.push(`<span class="tg">خصم ${ar(o.pct)}٪</span>`);else if(+p.old_price>p.price)t.push(`<span class="tg">وفّر ${ar(Math.round((1-p.price/p.old_price)*100))}٪</span>`);if(bn)t.push(`<span class="tg b">🎁 معه عرض</span>`);return t.join("")}
-const BRA={"ravpower":"RAVPower","raw power":"RAVPower","link up":"Link Up","linkup":"Link Up","skinarma":"SkinArma","سكين ارما":"SkinArma","ألوت":"ألوت","الوت":"ألوت","uniq":"UNIQ","يونيك":"UNIQ","baseus":"Baseus","بيسوس":"Baseus","جودا":"جودا","huawei":"HUAWEI","honor":"HONOR"};
+const BRA={"ابل":"Apple","أبل":"Apple","apple":"Apple","راف باور":"RAVPower","بيلكن":"Belkin","belkin":"Belkin","ravpower":"RAVPower","raw power":"RAVPower","link up":"Link Up","linkup":"Link Up","skinarma":"SkinArma","سكين ارما":"SkinArma","ألوت":"ألوت","الوت":"ألوت","uniq":"UNIQ","يونيك":"UNIQ","baseus":"Baseus","بيسوس":"Baseus","جودا":"جودا","huawei":"HUAWEI","honor":"HONOR"};
 function brN(p){let b=(p.brand||"").trim();if(!b){const m=(p.name||"").match(/^([^\-|0-9]{2,20}?)\s+-\s/);if(m)b=m[1].trim()}if(!b)return"";return BRA[b.toLowerCase()]||b}
-function list(nb){const qq=q.toLowerCase();let r=P.filter(p=>(!brandF||nb||q||brN(p)===brandF)&&(cat==="all"||cat==="offers"||p.category===cat||(cat==="__pc"&&q&&pcType(p))||(cat==="__cases"&&isCase(p)&&(q||cBrand==="__all"||(cModel&&caseCompat(p).has(cModel)))))&&(!sub||q||subOf(p)===sub)&&(cat!=="offers"||q||isOff(p)||p.featured)&&(!qq||(p.name||"").toLowerCase().includes(qq)||(p.brand||"").toLowerCase().includes(qq)||String(p.barcode||"")===q));
+function list(nb){const qq=q.toLowerCase();let r=P.filter(p=>(!brandF||nb||q||brN(p)===brandF)&&(cat==="all"||cat==="offers"||p.category===cat||(cat==="__pc"&&q&&pcType(p))||(cat==="__trip"&&tripOf(p))||(cat==="__cases"&&isCase(p)&&(q||cBrand==="__all"||(cModel&&caseCompat(p).has(cModel)))))&&(!sub||q||subOf(p)===sub)&&(cat!=="offers"||q||isOff(p)||p.featured)&&(!qq||(p.name||"").toLowerCase().includes(qq)||(p.brand||"").toLowerCase().includes(qq)||String(p.barcode||"")===q));
   if(sort==="lo")r.sort((a,b)=>unit(a)-unit(b));else if(sort==="hi")r.sort((a,b)=>unit(b)-unit(a));else r.sort((a,b)=>(isOff(b)-isOff(a))||((b.featured?1:0)-(a.featured?1:0))||(a.sort||0)-(b.sort||0));return r}
 function card(p){const n=cart[p.id]||0;const was=pctOf(p)?p.price:(+p.old_price>p.price?+p.old_price:0);const so=p.qty!=null&&p.qty<=0;
   return `<article class="p" data-open="${esc(p.id)}"><div class="tags">${tags(p)}</div>${so?'<div class="out">نفدت الكمية</div>':""}<div class="im">${img(p)}</div><div class="bd"><span class="br">${esc(brN(p)||p.category||"")}${wrOf(p)?`<b class="wrt">🛡️ ${esc(wrOf(p))}</b>`:""}</span><h3>${esc(p.name)}</h3>
@@ -848,7 +894,7 @@ function renderBrands(){const el=$("brs");const pick=cat==="__cases"&&!cModel&&c
  const g={};list(true).forEach(p=>{const b=brN(p);if(b)g[b]=(g[b]||0)+1});const ks=Object.keys(g).sort((a,b)=>g[b]-g[a]||a.localeCompare(b));
  if(ks.length<2){el.innerHTML="";el.style.display="none";if(brandF&&!g[brandF])brandF="";return}el.style.display="";
  el.innerHTML=`<span class="bl">الشركة:</span><button data-brf="" aria-pressed="${!brandF}">الكل</button>`+ks.map(b=>`<button data-brf="${esc(b)}" aria-pressed="${brandF===b}" dir="auto">${esc(b)} <small>${ar(g[b])}</small></button>`).join("")}
-function renderGrid(){if(view==="home"){$("secT").textContent="وش تبي اليوم؟";$("secS").textContent="اختر قسم أو امسح باركود المنتج";return}const r=list();const T={offers:["العروض","أقوى العروض — والخصم ينحسب لك تلقائي"],all:["كل المنتجات","تصفح كل اللي عندنا"],__cases:[cModel?"جرابات "+cModel:"الجرابات",cModel?"كلها تناسب جهازك":"اختر جهازك ونطلع لك الجرابات المناسبة"],__pc:["جمّع جهازك بنفسك","نطلع لك بس القطع اللي تركب مع بعض — وكل قطعة بسعرها"]};const t=q?[`نتائج «${q}»`,"من كل الأقسام"]:T[cat]||[cat,"اختر اللي يعجبك واضغط +"];
+function renderGrid(){if(view==="home"){$("secT").textContent="وش تبي اليوم؟";$("secS").textContent="اختر قسم أو امسح باركود المنتج";return}const r=list();const T={offers:["العروض","أقوى العروض — والخصم ينحسب لك تلقائي"],all:["كل المنتجات","تصفح كل اللي عندنا"],__cases:[cModel?"جرابات "+cModel:"الجرابات",cModel?"كلها تناسب جهازك":"اختر جهازك ونطلع لك الجرابات المناسبة"],__trip:["طلعات وكشتات","كراسي وإضاءة وكل اللي يريّحك في البر"],__pc:["جمّع جهازك بنفسك","نطلع لك بس القطع اللي تركب مع بعض — وكل قطعة بسعرها"]};const t=q?[`نتائج «${q}»`,"من كل الأقسام"]:T[cat]||[cat,"اختر اللي يعجبك واضغط +"];
   $("secT").textContent=t[0];$("secS").textContent=t[1];$("scanTip").style.display=q?"none":"";
   const showStrip=cat==="offers"&&!q&&(O.length||B.length);$("strip").style.display=showStrip?"":"none";
   if(showStrip)$("strip").innerHTML=[...O.map(o=>`<button class="oc${o.type==="bogo"?" gd":""}" data-oc="${esc(o.category||"")}"><b>${esc(o.title)}</b><span>${esc(o.subtitle||(o.type==="bogo"?bogoLbl(o):"خصم مباشر"))}</span><em>${+o.pct===100?"مجاناً":ar(o.pct)+"٪"}</em></button>`),...B.map(b=>`<button class="oc" data-open="${esc(b.trigger_id)}"><b>${esc(b.title)}</b><span>🎁 عرض الربط</span><em>${ar(b.discount_pct)}٪</em></button>`)].join("");
@@ -856,6 +902,7 @@ function renderGrid(){if(view==="home"){$("secT").textContent="وش تبي ال�
   const pick=cat==="__cases"&&!q&&!cModel&&cBrand!=="__all",pcv=cat==="__pc"&&!q;$("plist").classList.toggle("picking",pick||pcv);
   if(pcv){$("found").innerHTML="";$("grid").innerHTML=renderPC();setTimeout(()=>{const c=document.querySelector(".pch .on");if(c)c.parentElement.scrollLeft+=c.getBoundingClientRect().left-c.parentElement.getBoundingClientRect().left-(c.parentElement.clientWidth-c.clientWidth)/2},0);return}
   if(pick){$("grid").innerHTML=renderCasePicker();return}
+  if(cat==="__trip"&&!q){$("found").innerHTML=`المنتجات <small>${ar(tripList().length)} منتج</small>`;$("grid").innerHTML=renderTrip();return}
   if(cat==="__cases"&&cModel&&!q)$("found").innerHTML=`<span class="cdev">📱 جهازك: <b dir="ltr">${esc(cModel)}</b> <button data-cchg>تغيير</button></span> <small>${ar(r.length)} جراب</small>`;
   $("grid").innerHTML=(!q&&!sub&&cat!=="__pc"&&cat!=="offers"&&cat!=="all"&&r.filter(p=>/cpu|mb|gpu/.test(pcType(p))).length>=3?`<button class="pcban" data-c="__pc"><span>🛠️</span><b>جمّع جهازك بنفسك<small>اختر القطع خطوة بخطوة — ونخفي لك أي قطعة ما تركب</small></b><i>ابدأ ←</i></button>`:"")+(r.length?r.map(card).join(""):`<div class="empty">ما لقينا منتج بهالاسم — جرّب كلمة ثانية أو اسأل الموظف</div>`);
   }
@@ -1205,7 +1252,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797041791";
+const BUILD="1797042044";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
