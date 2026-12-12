@@ -409,7 +409,7 @@ main{padding-bottom:150px}
 .cpk h3{display:flex;align-items:center;justify-content:center;gap:8px}.cpk h3:before{content:"🛡️";font-size:.9em}
 .cmd button{position:relative;border-color:#b9dede;border-top:5px solid #0f8a8a}
 .cmd .t{position:relative;overflow:hidden;flex:0 0 auto}
-.cmd .t img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}
+.cmd .t img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}.cmd .t.one img{inset:5%;width:90%;height:90%}
 .cmd button .t{height:124px}.cmd.big button .t{height:150px}.cmd .t.q4{display:grid;place-items:stretch;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:6px;box-sizing:border-box}
 .cmd .t.q4 i{position:relative;background:#fff;border-radius:10px;overflow:hidden}.cmd .t.q4 img{inset:6%;width:88%;height:88%}
 .cmd b{padding:6px 6px 0;line-height:1.25;text-align:center;word-break:break-word}
@@ -675,9 +675,10 @@ function varRank(m){return /Ultra|Pro Max/.test(m)?4:/Pro/.test(m)?3:/Plus|Max/.
 const modelSort=(a,b)=>varRank(a)-varRank(b)||((+(a.match(/\d+(?=\D*$)/)||[0])[0])-(+(b.match(/\d+(?=\D*$)/)||[0])[0]))||a.localeCompare(b);
 function caseModels(){const M={};P.filter(isCase).forEach(p=>caseCompat(p).forEach(m=>{if(brandOf(m))(M[m]=M[m]||[]).push(p)}));return M}
 const cnt=ms=>{const s=new Set();ms.forEach(l=>l.forEach(p=>s.add(p.id)));return s.size};
-const imgCol=ps=>{const ims=[...new Set(ps.filter(p=>p.image_url).map(p=>p.image_url))].slice(0,4);return ims.length>=4?`<span class="t q4">${ims.map(u=>`<i><img src="${esc(u)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></i>`).join("")}</span>`:imgOf(ps)};
+let IMU=new Set();const imgScore=p=>(p.featured?100:0)+(/شفاف|clear|transparent/i.test(p.name||"")?50:0)+(/ماج|mag/i.test(p.name||"")?10:0)+Math.min(+p.qty||0,20)-(+p.sort||0)/100;
+const imgCol=ps=>{const c=[...new Map(ps.filter(p=>p.image_url).map(p=>[p.id,p])).values()].sort((a,b)=>imgScore(b)-imgScore(a)||String(a.id).localeCompare(String(b.id)));const pk=c.find(p=>!IMU.has(p.image_url))||c[0];if(pk)IMU.add(pk.image_url);return c.length?`<span class="t one"><img src="${esc(pk.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`:imgOf(ps)};
 const imgOf=ps=>{const im=ps.find(p=>p.image_url);return `<span class="t">${im?`<img src="${esc(im.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:I.case}</span>`};
-function renderCasePicker(){const M=caseModels(),all=P.filter(isCase),ks=Object.keys(M);let h="";
+function renderCasePicker(){IMU=new Set();const M=caseModels(),all=P.filter(isCase),ks=Object.keys(M);let h="";
  if(!cPlat){const pl={};ks.forEach(m=>{const k=LINES[brandOf(m)][2];(pl[k]=pl[k]||[]).push(M[m])});
   h=`<div class="cpk"><h3>وش موديل جهازك؟</h3><div class="cmd big">${Object.keys(PLATS).filter(k=>pl[k]).map(k=>`<button data-cpl="${k}">${imgCol(pl[k].flat())}<b>${PLATS[k][0]}</b><small>${PLATS[k][1]}</small><em>${ar(cnt(pl[k]))} جراب</em></button>`).join("")}</div>
    <button data-cb="__all" class="call">🛡️ عرض كل الجرابات <em>${ar(all.length)} جراب</em></button></div>`}
@@ -1168,7 +1169,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797040539";
+const BUILD="1797041233";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
