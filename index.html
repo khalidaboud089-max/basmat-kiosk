@@ -410,7 +410,7 @@ main{padding-bottom:150px}
 .cmd button{position:relative;border-color:#b9dede;border-top:5px solid #0f8a8a}
 .cmd .t{position:relative;overflow:hidden;flex:0 0 auto}
 .cmd .t img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}
-.cmd .t{height:124px}.cmd .t.q4{display:grid;place-items:stretch;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:6px;box-sizing:border-box}
+.cmd button .t{height:124px}.cmd.big button .t{height:150px}.cmd .t.q4{display:grid;place-items:stretch;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:6px;box-sizing:border-box}
 .cmd .t.q4 i{position:relative;background:#fff;border-radius:10px;overflow:hidden}.cmd .t.q4 img{inset:6%;width:88%;height:88%}
 .cmd b{padding:6px 6px 0;line-height:1.25;text-align:center;word-break:break-word}
 .cmd small{color:var(--mut);font-weight:700;font-size:12.5px;padding:0 6px;text-align:center}
@@ -1168,7 +1168,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797040464";
+const BUILD="1797040539";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
