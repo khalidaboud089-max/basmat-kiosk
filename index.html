@@ -660,8 +660,8 @@ function calc(){
   return{lines,sub,disc,tot,after,odd,T,saved:r2(list0-tot),n:lines.reduce((s,l)=>s+l.q,0)}}
 
 /* ================= واجهة العميل ================= */
-const ICO={"العروض":"🔥","كل المنتجات":"🛍️","شواحن وكيابل":"🔌","سماعات":"🎧","إكسسوارات":"📱","جوالات وتابلت":"📲","ساعات ذكية":"⌚","ألعاب وبلايستيشن":"🎮","كمبيوتر وجيمنج":"🖥️","المنزل الذكي":"🏠","باقات التوفير":"🎁"};
-const ORDER=["شواحن وكيابل","إكسسوارات","سماعات","جوالات وتابلت","ساعات ذكية","باقات التوفير","بلايستيشن والأشرطة","ألعاب","المنزل الذكي","كمبيوتر وجيمنج"];
+const ICO={"العروض":"🔥","كل المنتجات":"🛍️","شواحن وكيابل":"🔌","سماعات":"🎧","إكسسوارات":"📱","جوالات وتابلت":"📲","الساعات":"⌚","ساعات ذكية":"⌚","بلايستيشن والأشرطة":"🎮","ألعاب":"🧸","ألعاب وبلايستيشن":"🎮","كمبيوتر وجيمنج":"🖥️","المنزل الذكي":"🏠","باقات التوفير":"🎁"};
+const ORDER=["شواحن وكيابل","إكسسوارات","سماعات","جوالات وتابلت","الساعات","باقات التوفير","بلايستيشن والأشرطة","ألعاب","المنزل الذكي","كمبيوتر وجيمنج"];
 let TOPN=[],brandF="",CATS=[],cat="offers",q="",sort="",cart={},coupon=null,phone="",payM="cashier";
 const isOff=p=>!!(pctOf(p)||bogoOf(p)||bundleFor(p.id)||B.some(b=>b.offer_id===p.id)||(+p.old_price>p.price));
 const REPK=[[/شواحن|شاحن|كيب/,/شاحن.*(جداري|منزلي)|شاحن/],[/سماع/,/سماعة.*(بلوتوث|لاسلكية|رأس)|ايربودز|سماعة/],[/إكسسو|اكسسو/,/جراب|حامل|كفر/],[/جوال|تابلت/,/ايفون|آيفون|جالكسي|جوال/],[/ساع/,/ساعة/],[/ألعاب|بلاي/,/بلايستيشن|يد تحكم|ألعاب/],[/كمبيوتر|جيمنج/,/شاشة|تجميعة|ماوس|كيبورد/],[/المنزل/,/مكنسة|روبوت|قلاية|كاميرا/],[/باقات|توفير/,/./]];
@@ -674,7 +674,7 @@ const SUBR={
  "جوالات وتابلت":[["تابلت","تابلت|لوحي|باد"],["آيفون","ايفون|iphone"],["سامسونج","سامسونج|samsung|جالكسي"],["هونر","هونر|honor"],["شاومي","شاومي|ريدمي|xiaomi"],["أخرى","."]],
  "كمبيوتر وجيمنج":[["تجميعات جاهزة","تجميعة"],["كروت شاشة","كرت شاشة|rtx|geforce"],["معالجات","معالج|ryzen|core"],["لوحات أم","لوحة أم|مذربورد|motherboard(?! cable)"],["كيسات","كيس|case"],["مبردات","مبرد|cool|fan|مروح"],["باور سبلاي","باور سبلاي|مزود طاقة|psu|\\d+w"],["شاشات","شاشة|monitor"],["تخزين","ssd|تخزين|هارد|nvme"],["كراسي وطاولات","كرسي|طاولة|حامل شاشت|chair|desk"],["إكسسوارات","."]],
  "المنزل الذكي":[["مكانس","مكنسة"],["راوترات وشبكة","راوتر|شبكة|ميش|mesh"],["داش كام","داش كام|obd"],["عناية شخصية","حلاقة|مجفف|مكواة|وبر|تشذيب"],["المطبخ","قلاية|غلاية"],["أخرى","."]],
- "بلايستيشن والأشرطة":[["أجهزة بلايستيشن","بلايستيشن 5 سليم|بلايستيشن 5 برو|ps5 pro"],["أيادي التحكم","dualsense|يد تحكم"],["الأشرطة","لعبة|شريط"]],"ألعاب":[["سكوشي","سكوشي"],["ألعاب إلكترونية","جهاز ألعاب|درون|usb"],["ألعاب أخرى","."]]};
+ "الساعات":[["ساعات أطفال","أطفال|اطفال|kids"],["أساور ذكية","سوار|band"],["ساعات رياضية","رياضي|تانك|الترا|ultra|gps|جي اس|forge"],["ساعات ذكية","ذكية|smart|amoled|أموليد"],["ساعات أخرى","."]],"بلايستيشن والأشرطة":[["أجهزة بلايستيشن","بلايستيشن 5 سليم|بلايستيشن 5 برو|ps5 pro"],["أيادي التحكم","dualsense|يد تحكم"],["الأشرطة","لعبة|شريط"]],"ألعاب":[["سكوشي","سكوشي"],["ألعاب إلكترونية","جهاز ألعاب|درون|usb"],["ألعاب أخرى","."]]};
 const SUBX={};for(const c in SUBR)SUBX[c]=SUBR[c].map(([n,r])=>[n,new RegExp(r,"i")]);
 function subOf(p){const R=SUBX[p.category];if(!R)return"";const s=(p.name||"")+" "+(p.brand||"");for(const [n,r] of R)if(r.test(s))return n;return""}
 function renderSubs(){const el=$("subs");el.setAttribute("style",catCol(cat));$("grid").setAttribute("style",SUBX[cat]||CC[cat]?catCol(cat):"");if(view!=="list"||q||!SUBX[cat]){el.innerHTML="";return}
@@ -834,14 +834,14 @@ document.addEventListener("click",e=>{const b=e.target.closest("#simOv button");
 
 function goBack(){if(cat==="__pc"&&!q&&pcStep>0){pcStep--;renderGrid();$("main").scrollTop=0;return}if(cat==="__cases"&&!q&&(cModel||cFam||cBrand||cPlat)){if(cModel)cModel="";else if(cFam)cFam="";else if(cBrand){cBrand=cBrand==="__all"||!cPlat?(cPlat="",""):""}else cPlat="";renderGrid();$("main").scrollTop=0;return}if(sub){sub="";renderGrid();$("main").scrollTop=0;return}if(q){q="";$("q").value="";if(cat==="all"&&!goBack.c){goHome();return}renderGrid();return}goHome()}
 const PSRE=/بلايستيشن|playstation|\bps\s?[45]\b|dualsense|شريط لعبة/i;
-function splitCat(p){if(p.category==="ألعاب وبلايستيشن")p.category=PSRE.test(p.name||"")||/^(sony|ea sports|rockstar games|mojang studios)$/i.test(p.brand||"")?"بلايستيشن والأشرطة":"ألعاب"}
+function splitCat(p){if(p.category==="ساعات ذكية")p.category="الساعات";if(p.category==="ألعاب وبلايستيشن")p.category=PSRE.test(p.name||"")||/^(sony|ea sports|rockstar games|mojang studios)$/i.test(p.brand||"")?"بلايستيشن والأشرطة":"ألعاب"}
 /* ===== واجهة العرض المتحركة (صورتين فوق العروض) ===== */
 const WHY=[[/(\d{2,3})\s*(?:واط|w\b)/i,m=>`شحن سريع بقوة ${m[1]} واط`],[/ماج|magsafe|mag\s?click/i,"يثبت مغناطيسياً ويشحن لاسلكي"],[/مقاوم للصدمات|حماية عسكرية|اكستريم|armor/i,"يحمي جوالك من الصدمات والطيحات"],[/شفاف|clear/i,"يحمي جوالك ويبيّن لونه الأصلي"],
  [/عزل|anc|noise/i,"عزل للضوضاء وتركيز أعلى"],[/بلايستيشن 5 (سليم|برو)|ps5 (slim|pro)/i,"ألعاب الجيل الجديد بسرعة وجودة عالية"],[/dualsense|يد تحكم/i,"اهتزاز ذكي وإحساس حقيقي باللعب"],[/مكبر صوت|سبيكر|boombox/i,"صوت قوي يملا الجلسة"],[/بلوتوث|لاسلكي|wireless|tws/i,"بدون أسلاك وبراحة طول اليوم"],
  [/شريط لعبة|لعبة .*بلايستيشن|fc ?2\d|gta/i,"متعة لساعات مع ربعك"],[/سكوشي/i,"يريّح الأعصاب ويخفف التوتر"],[/باور بانك|power ?bank|mah|ملي امبير|مللي أمبير/i,"طاقة إضافية معك وين ما رحت"],[/كرسي|كراسي/i,"جلسة مريحة وسهل الطي والحمل"],[/إضاءة|اضاءة|فانوس|عقد/i,"أجواء حلوة للجلسة والكشتة"],[/كيبل|cable|سلك/i,"متين ويشحن وينقل بسرعة"],
  [/ساعة|watch/i,"تتابع صحتك ونشاطك كل يوم"],[/سماع|earbuds|headphone/i,"صوت نقي وراحة في الأذن"],[/بروجكتر|projector/i,"سينما في بيتك بضغطة زر"],[/كاميرا|camera/i,"تراقب بيتك من جوالك"],[/درون|drone/i,"طيران ممتع وحركات بهلوانية"],
  [/شاشة (ألعاب|العاب)|monitor|\d{3}hz/i,"حركة ناعمة وصورة واضحة باللعب"],[/كرت شاشة|rtx/i,"أداء قوي لأحدث الألعاب"],[/حماية|جراب|كفر/i,"حماية أنيقة تناسب جوالك"]];
-const WHYC={"شواحن وكيابل":"شحن آمن وسريع لأجهزتك","سماعات":"صوت واضح وراحة طويلة","إكسسوارات":"لمسة عملية لجهازك","ساعات ذكية":"تتابع يومك من معصمك","المنزل الذكي":"بيتك أذكى وأسهل","كمبيوتر وجيمنج":"تجهيزات قوية للقيمرز","بلايستيشن والأشرطة":"متعة اللعب بأعلى مستوى","ألعاب":"ضحك ومتعة للكبار والصغار","جوالات وتابلت":"أداء وتصوير يستاهل","باقات التوفير":"توفير أكثر بباقة وحدة"};
+const WHYC={"شواحن وكيابل":"شحن آمن وسريع لأجهزتك","سماعات":"صوت واضح وراحة طويلة","إكسسوارات":"لمسة عملية لجهازك","الساعات":"تتابع يومك من معصمك","المنزل الذكي":"بيتك أذكى وأسهل","كمبيوتر وجيمنج":"تجهيزات قوية للقيمرز","بلايستيشن والأشرطة":"متعة اللعب بأعلى مستوى","ألعاب":"ضحك ومتعة للكبار والصغار","جوالات وتابلت":"أداء وتصوير يستاهل","باقات التوفير":"توفير أكثر بباقة وحدة"};
 function whyOf(p){if(p.why)return p.why;const n=p.name||"";for(const [r,t] of WHY){const m=n.match(r);if(m)return typeof t==="function"?t(m):t}return WHYC[p.category]||"جودة مضمونة وسعر يستاهل"}
 let SHW=null,shwT=null;
 function shwLists(){const ok=p=>p&&p.image_url&&!(p.qty!=null&&p.qty<=0);const top=(TOPN||[]).map(t=>byId(t.id)).filter(ok),off=P.filter(p=>ok(p)&&isOff(p)),neu=P.filter(ok).slice().sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||""))).slice(0,12),
@@ -894,7 +894,7 @@ function goHome(){sub="";view="home";$("shop").classList.remove("inlist");q="";$
 const img=p=>p&&p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="ph">${catIc(p&&p.category)}</span>`;
 function wrOf(p){const w=Object.assign({on:true,text:"ضمان سنتين",off:["باقات التوفير","ألعاب"]},PUB.warranty||{});if(!w.on||(w.off||[]).includes(p.category))return"";return (w.cats&&w.cats[p.category])||w.text}
 function tags(p){const t=[];const b=bogoOf(p),o=pctOf(p),bn=bundleFor(p.id);if(b)t.push(`<span class="tg g">${esc(bogoLbl(b))}</span>`);if(o)t.push(`<span class="tg">خصم ${ar(o.pct)}٪</span>`);else if(+p.old_price>p.price)t.push(`<span class="tg">وفّر ${ar(Math.round((1-p.price/p.old_price)*100))}٪</span>`);if(bn)t.push(`<span class="tg b">🎁 معه عرض</span>`);return t.join("")}
-const BRA={"ابل":"Apple","أبل":"Apple","apple":"Apple","راف باور":"RAVPower","بيلكن":"Belkin","belkin":"Belkin","ravpower":"RAVPower","raw power":"RAVPower","link up":"Link Up","linkup":"Link Up","skinarma":"SkinArma","سكين ارما":"SkinArma","ألوت":"ألوت","الوت":"ألوت","uniq":"UNIQ","يونيك":"UNIQ","baseus":"Baseus","بيسوس":"Baseus","جودا":"جودا","huawei":"HUAWEI","honor":"HONOR"};
+const BRA={"ميبرو":"Mibro","mibro":"Mibro","ليبرو":"LIBRO","libro":"LIBRO","كوسبت":"KOSPET","kospet":"KOSPET","هونر":"HONOR","شاومي":"Xiaomi","xiaomi":"Xiaomi","تن بلس":"TENPLUS","tenplus":"TENPLUS","سامسونج":"Samsung","samsung":"Samsung","سوني":"Sony","sony":"Sony","يوفو":"YOUFO","youfo":"YOUFO","ابل":"Apple","أبل":"Apple","apple":"Apple","راف باور":"RAVPower","بيلكن":"Belkin","belkin":"Belkin","ravpower":"RAVPower","raw power":"RAVPower","link up":"Link Up","linkup":"Link Up","skinarma":"SkinArma","سكين ارما":"SkinArma","ألوت":"ألوت","الوت":"ألوت","uniq":"UNIQ","يونيك":"UNIQ","baseus":"Baseus","بيسوس":"Baseus","جودا":"جودا","huawei":"HUAWEI","honor":"HONOR"};
 function brN(p){let b=(p.brand||"").trim();if(!b){const m=(p.name||"").match(/^([^\-|0-9]{2,20}?)\s+-\s/);if(m)b=m[1].trim()}if(!b)return"";return BRA[b.toLowerCase()]||b}
 function list(nb){const qq=q.toLowerCase();let r=P.filter(p=>(!brandF||nb||q||brN(p)===brandF)&&(cat==="all"||cat==="offers"||p.category===cat||(cat==="__pc"&&q&&pcType(p))||(cat==="__trip"&&tripOf(p))||(cat==="__car"&&carOf(p)>=0)||(cat==="__cases"&&isCase(p)&&(q||cBrand==="__all"||(cModel&&caseCompat(p).has(cModel)))))&&(!sub||q||subOf(p)===sub)&&(cat!=="offers"||q||isOff(p)||p.featured)&&(!qq||(p.name||"").toLowerCase().includes(qq)||(p.brand||"").toLowerCase().includes(qq)||String(p.barcode||"")===q));
   if(sort==="lo")r.sort((a,b)=>unit(a)-unit(b));else if(sort==="hi")r.sort((a,b)=>unit(b)-unit(a));else r.sort((a,b)=>(isOff(b)-isOff(a))||((b.featured?1:0)-(a.featured?1:0))||(a.sort||0)-(b.sort||0));return r}
@@ -938,7 +938,7 @@ function openPd(id){const p=byId(id);if(!p)return;pdId=id;pdQ=1;const o=pctOf(p)
   ${p.qty!=null&&p.qty>0&&p.qty<=3?`<div style="color:var(--red);font-weight:600">باقي ${ar(p.qty)} قطع فقط</div>`:""}
   <div style="display:flex;gap:10px;align-items:center;margin-top:auto">${so?`<div class="btn rd" style="display:grid;place-items:center">نفدت الكمية</div>`:`<div class="qty"><button data-pq="1">+</button><span id="pdq">1</span><button data-pq="-1">−</button></div><button class="btn" data-pdadd>أضف للطلب</button>`}</div><button class="btn gh" data-close="pdOv" style="margin-top:6px;background:#eef3f6;color:var(--deep)">→ رجوع للمنتجات</button></div>`;
   $("pdOv").classList.add("on")}
-const COMP={"جوالات وتابلت":["إكسسوارات","شواحن وكيابل","سماعات"],"إكسسوارات":["شواحن وكيابل"],"شواحن وكيابل":["إكسسوارات","شواحن وكيابل"],"سماعات":["شواحن وكيابل"],"ساعات ذكية":["شواحن وكيابل"],"بلايستيشن والأشرطة":["سماعات","بلايستيشن والأشرطة"],"كمبيوتر وجيمنج":["كمبيوتر وجيمنج"]};
+const COMP={"جوالات وتابلت":["إكسسوارات","شواحن وكيابل","سماعات"],"إكسسوارات":["شواحن وكيابل"],"شواحن وكيابل":["إكسسوارات","شواحن وكيابل"],"سماعات":["شواحن وكيابل"],"الساعات":["شواحن وكيابل","الساعات"],"بلايستيشن والأشرطة":["سماعات","بلايستيشن والأشرطة"],"كمبيوتر وجيمنج":["كمبيوتر وجيمنج"]};
 function ups(c){if(!c.lines.length)return[];const W=[];c.lines.forEach(l=>{const bn=bundleFor(l.p.id);if(bn&&!cart[bn.offer_id])W.unshift("#"+bn.offer_id);(COMP[l.p.category]||[]).forEach(x=>{if(!W.includes(x))W.push(x)})});
   let L=[];W.filter(w=>w[0]==="#").forEach(w=>{const p=byId(w.slice(1));if(p)L.push(p)});if(c.odd)L.push(...P.filter(p=>!cart[p.id]&&fits(c.odd,p)).sort((a,b)=>unit(a)-unit(b)).slice(0,3));
   L.push(...P.filter(p=>!cart[p.id]&&W.includes(p.category)&&unit(p)<=80).sort((a,b)=>isOff(b)-isOff(a)||unit(a)-unit(b)));const s=new Set();return L.filter(p=>p&&!cart[p.id]&&(p.qty==null||p.qty>0)&&!s.has(p.id)&&s.add(p.id)).slice(0,6)}
@@ -1264,7 +1264,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797042170";
+const BUILD="1797042325";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
