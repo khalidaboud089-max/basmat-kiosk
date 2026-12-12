@@ -455,6 +455,16 @@ main{padding-bottom:150px}
 .trh{grid-column:1/-1;background:linear-gradient(135deg,#b5651d,#e0a15a);color:#fff;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}.trh b{font-size:calc(22px*var(--fs))}.trh span{font-weight:600;opacity:.95}
 .trs{grid-column:1/-1;margin:10px 4px 0;font-size:18px;color:#8a4a12}
 .trh.car{background:linear-gradient(135deg,#c0392b,#e8715f)}.trs.car{color:#9c2b20}.trs small{font-size:13px;color:var(--mut)}
+
+/* المربعين فوق — أصغر */
+#home>.shw{margin:0 0 12px}
+.shw .sp{min-height:0;padding:10px 12px;gap:4px;border-radius:20px;display:grid;grid-template-columns:42% 1fr;grid-template-rows:auto auto 1fr auto;column-gap:10px;align-items:start}
+.shw .sp .sl{grid-column:1/-1;font-size:12.5px;padding:3px 10px}
+.shw .sp .si{grid-row:2/5;grid-column:1;height:120px}
+.shw .sp b{grid-column:2;font-size:calc(14px*var(--fs))}
+.shw .sp p{grid-column:2;font-size:12.5px}
+.shw .sp .spr{grid-column:2;margin-top:0}.shw .sp .spr em{font-size:19px}
+.shw .sp .dots{left:12px;bottom:10px}
 /* تجميع البي سي */
 .pcb{grid-column:1/-1;display:flex;flex-direction:column;gap:12px}
 .pch{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.pch::-webkit-scrollbar{display:none}
@@ -517,7 +527,7 @@ main{padding-bottom:150px}
   </header>
   <main id="main">
     <section id="home">
-      <div class="topS" id="topS"></div>
+      <div class="shw" id="shw"></div>
       <div class="tiles" id="tiles"></div>
     </section>
     <section id="plist" class="hide">
@@ -846,8 +856,9 @@ function whyOf(p){if(p.why)return p.why;const n=p.name||"";for(const [r,t] of WH
 let SHW=null,shwT=null;
 function shwLists(){const ok=p=>p&&p.image_url&&!(p.qty!=null&&p.qty<=0);const top=(TOPN||[]).map(t=>byId(t.id)).filter(ok),off=P.filter(p=>ok(p)&&isOff(p)),neu=P.filter(ok).slice().sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||""))).slice(0,12),
  games=P.filter(p=>ok(p)&&/بلايستيشن|ألعاب/.test(p.category||"")),feat=P.filter(p=>ok(p)&&p.featured),mix=P.filter(ok).filter((p,i)=>i%7===0).slice(0,12);
- const tag=(L,lb,cl)=>L.slice(0,8).map(p=>({p,lb,cl}));const il=(...ls)=>{const o=[],seen=new Set();for(let i=0;i<12;i++)ls.forEach(l=>{const x=l[i];if(x&&!seen.has(x.p.id)){seen.add(x.p.id);o.push(x)}});return o};
- return [il(tag(top.length?top:feat,"🔥 الأكثر طلباً","hot"),tag(off,"🏷️ عليه عرض","off")),il(tag(neu,"✨ جديد عندنا","new"),tag(games,"🎮 للقيمرز","gm"),tag(mix,"💡 ممكن يعجبك","mx"))]}
+ const tag=(L,lb,cl)=>L.slice(0,12).map(p=>({p,lb,cl}));const il=(...ls)=>{const o=[],seen=new Set();for(let i=0;i<12;i++)ls.forEach(l=>{const x=l[i];if(x&&!seen.has(x.p.id)){seen.add(x.p.id);o.push(x)}});return o};
+ const best=[...top,...feat,...off.slice().sort((a,b)=>(pctOf(b)||0)-(pctOf(a)||0)),...neu].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i);
+ return [tag(off.slice().sort((a,b)=>(pctOf(b)||0)-(pctOf(a)||0)).slice(0,12),"🏷️ عليه عرض","off").concat([]),tag(best.slice(0,12),"🔥 الأكثر طلباً","hot")]}
 function shwSlide(i){const el=document.querySelectorAll("#shw .sp")[i];if(!el||!SHW[i].length)return;const k=(SHW.k[i]=(SHW.k[i]+1)%SHW[i].length),{p,lb,cl}=SHW[i][k],was=pctOf(p)?p.price:(+p.old_price>p.price?+p.old_price:0);
  el.dataset.open=p.id;el.className="sp "+cl;el.innerHTML=`<span class="sl">${lb}</span><span class="si"><img src="${esc(p.image_url)}" alt="" onerror="this.style.visibility='hidden'"></span><b>${esc((p.name||"").replace(/^[^-]{1,22}\s-\s/,""))}</b><p>✓ ${esc(whyOf(p))}</p><span class="spr"><em>${sar(unit(p))}</em>${was?`<del>${sar(was)}</del>`:""}</span><span class="dots">${SHW[i].slice(0,Math.min(SHW[i].length,8)).map((_,j)=>`<i class="${j===k%8?"on":""}"></i>`).join("")}</span>`;
  el.classList.remove("in");void el.offsetWidth;el.classList.add("in")}
@@ -874,17 +885,17 @@ function tripList(){return P.map(p=>[p,tripOf(p)]).filter(x=>x[1]&&!(x[0].qty!=n
 function renderTrip(){const L=tripList(),bs=L.filter(p=>tripOf(p)[0]===0),ex=L.filter(p=>tripOf(p)[0]===1);
  return `<div class="trh"><b>⛺ جهّز طلعتك</b><span>${bs.length?"ابدأ بالأساسيات وبعدها الإضافات اللي تريّحك في البر":"الكراسي والإضاءة توصل قريب — هذي إضافات تفيدك في الطلعة"}</span></div>`+
   (bs.length?`<h4 class="trs">🪑 الأساسيات — كراسي وطاولات وإضاءة</h4>${bs.map(card).join("")}`:"")+(ex.length?`<h4 class="trs">🔋 إضافات تفيدك في الطلعة</h4>${ex.map(card).join("")}`:"")}
-function renderTop(){const el=$("topS");if(!el)return;const ok=p=>p&&!(p.qty!=null&&p.qty<=0)&&p.image_url&&!isCase(p)||p&&isCase(p)&&p.image_url&&!(p.qty!=null&&p.qty<=0);const seen=new Set(),L=[];const push=p=>{if(ok(p)&&!seen.has(p.id)&&L.length<10){seen.add(p.id);L.push(p)}};
+function renderTop(){return;const el=$("topS");if(!el)return;const ok=p=>p&&!(p.qty!=null&&p.qty<=0)&&p.image_url&&!isCase(p)||p&&isCase(p)&&p.image_url&&!(p.qty!=null&&p.qty<=0);const seen=new Set(),L=[];const push=p=>{if(ok(p)&&!seen.has(p.id)&&L.length<10){seen.add(p.id);L.push(p)}};
  (TOPN||[]).forEach(t=>push(byId(t.id)));P.filter(p=>p.featured).forEach(push);P.filter(p=>isOff(p)).sort((a,b)=>(pctOf(b)||0)-(pctOf(a)||0)).forEach(push);
  if(L.length<4){el.innerHTML="";return}
  el.innerHTML=`<div class="toph"><span>🔥</span><b>الأكثر طلباً</b><small>اللي يطلبونه عملاءنا</small></div><div class="topr">${L.map((p,i)=>{const n=cart[p.id]||0,was=pctOf(p)?p.price:(+p.old_price>p.price?+p.old_price:0);return `<article class="tp" data-open="${esc(p.id)}"><i class="rk${i<3?" g"+i:""}">${i+1}</i><span class="tim"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><h4>${esc(p.name)}</h4><div class="tpr"><span><b>${sar(unit(p))}</b>${was?`<del>${sar(was)}</del>`:""}</span>${n?`<em>${ar(n)} ✓</em>`:`<button class="add" data-add="${esc(p.id)}" aria-label="أضف">+</button>`}</div></article>`}).join("")}</div>`}
 function buildCats(){P.forEach(splitCat);setTimeout(()=>{renderTop();shwStart()},0);CATS=[...new Set(P.map(p=>p.category).filter(Boolean))].sort((a,b)=>((ORDER.indexOf(a)+99)%99)-((ORDER.indexOf(b)+99)%99));
   const nOff=P.filter(p=>isOff(p)).length,cnt=c=>P.filter(p=>p.category===c).length;
-  $("tiles").innerHTML=`  <button class="tile ph2" data-c="all">${(()=>{const L=CATS.map(repOf).filter(Boolean).slice(0,4);return L.length===4?`<span class="col">${L.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.all}</span></span>`})()}<span class="lb"><b>كل المنتجات</b><small>${ar(P.length)} منتج</small></span></button>
+  $("tiles").innerHTML=`<button class="tile hot slim" data-c="offers"><span class="ic">${I.offers}</span><span class="lb"><b>العروض والخصومات</b><small>${ar(O.length+B.length)} عروض · ${ar(nOff)} منتج عليه خصم</small></span><span class="go2">${I.arrow}</span></button>  <button class="tile ph2" data-c="all">${(()=>{const L=CATS.map(repOf).filter(Boolean).slice(0,4);return L.length===4?`<span class="col">${L.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.all}</span></span>`})()}<span class="lb"><b>كل المنتجات</b><small>${ar(P.length)} منتج</small></span></button>
   ${(()=>{const ps=["cpu","mb","gpu","case"].map(k=>P.find(p=>pcType(p)===k&&p.image_url)).filter(Boolean);if(P.filter(p=>pcType(p)==="cpu").length<1)return"";return `<button class="tile ph2" data-c="__pc" style="--ic:#5b3fd1;--icb:#ece8fb">${ps.length===4?`<span class="col">${ps.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.pc}</span></span>`}<span class="lb"><b>جمّع جهازك</b><small>بي سي قطعة قطعة</small></span></button>`})()}
   ${SIMC().on!==false?`<button class="tile ph2" data-sim-open style="--ic:#4f008c;--icb:#efe6f7"><span class="pic"><span class="ic" style="font-size:40px">📶</span></span><span class="lb"><b>شريحة STC</b><small>اطلب شريحتك بنفسك</small></span></button>`:""}
 ${tripList().length>=3?`<button class="tile ph2" data-c="__trip" style="--ic:#b5651d;--icb:#fbefe2">${(()=>{const L=tripList().filter(p=>p.image_url).slice(0,4);return L.length===4?`<span class="col">${L.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic" style="font-size:40px">⛺</span></span>`})()}<span class="lb"><b>طلعات وكشتات</b><small>كل اللي تحتاجه للبر</small></span></button>`:""}${carList().length>=3?`<button class="tile ph2" data-c="__car" style="--ic:#c0392b;--icb:#fdecea">${(()=>{const L=carList().filter(p=>p.image_url&&carOf(p)<2).slice(0,4);return L.length===4?`<span class="col">${L.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic" style="font-size:40px">🚗</span></span>`})()}<span class="lb"><b>حلول السيارة</b><small>حوامل وشواحن ويوفو</small></span></button>`:""}
-  ${(()=>{const cs=P.filter(isCase);if(cs.length<3)return"";const im=cs.filter(p=>p.image_url).slice(0,4);return `<button class="tile ph2 csT" data-c="__cases" style="--ic:#0f8a8a;--icb:#e2f4f3">${im.length===4?`<span class="col">${im.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.case}</span></span>`}<span class="lb"><b>الجرابات</b><small>اختر جهازك</small></span></button>`})()}<div class="shw" id="shw"></div><button class="tile hot slim" data-c="offers"><span class="ic">${I.offers}</span><span class="lb"><b>العروض والخصومات</b><small>${ar(O.length+B.length)} عروض · ${ar(nOff)} منتج عليه خصم</small></span><span class="go2">${I.arrow}</span></button>
+  ${(()=>{const cs=P.filter(isCase);if(cs.length<3)return"";const im=cs.filter(p=>p.image_url).slice(0,4);return `<button class="tile ph2 csT" data-c="__cases" style="--ic:#0f8a8a;--icb:#e2f4f3">${im.length===4?`<span class="col">${im.map(p=>`<span><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><span class="ic">${I.case}</span></span>`}<span class="lb"><b>الجرابات</b><small>اختر جهازك</small></span></button>`})()}
 `+
   CATS.map(c=>{const p=repOf(c);return p?`<button class="tile ph2" data-c="${esc(c)}" style="${catCol(c)}"><span class="pic"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`
    :`<button class="tile" data-c="${esc(c)}" style="${catCol(c)}"><span class="ic">${catIc(c)}</span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`}).join("")+
@@ -1264,7 +1275,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797042325";
+const BUILD="1797042612";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
