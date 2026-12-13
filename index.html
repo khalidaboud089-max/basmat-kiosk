@@ -412,7 +412,7 @@ main{padding-bottom:150px}
 .cmd .t img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}.cmd .t.one img{inset:5%;width:90%;height:90%}
 .cmd button .t{height:124px}.cmd.big button .t{height:150px}.cmd .t.q4{display:grid;place-items:stretch;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:6px;box-sizing:border-box}
 .cmd .t.q4 i{position:relative;background:#fff;border-radius:10px;overflow:hidden}.cmd .t.q4 img{inset:6%;width:88%;height:88%}
-.cpk.ph .cmd button{border-top-color:#1f5f7f}.cpk.ph h3:before{content:none}
+.cpk.phs .cmd button{border-top-color:#1f5f7f}.cpk.phs h3:before{content:none}
 .cmd b{padding:6px 6px 0;line-height:1.25;text-align:center;word-break:break-word}
 .cmd small{color:var(--mut);font-weight:700;font-size:12.5px;padding:0 6px;text-align:center}
 .cmd em{background:#e2f4f3;color:#0b6f6f;border-radius:99px;padding:2px 12px;font-weight:800}
@@ -976,7 +976,7 @@ function card(p){const n=cart[p.id]||0;const was=pctOf(p)?p.price:(+p.old_price>
   <div class="pr"><div><span class="now">${sar(unit(p))}</span>${was?`<del>${sar(was)}</del>`:""}</div>${so?"":n?`<div class="stp"><button data-dec="${esc(p.id)}" aria-label="نقّص">${n===1?I.trash:"−"}</button><span>${ar(n)}</span><button data-add="${esc(p.id)}" aria-label="زِد">+</button></div>`:`<button class="add" data-add="${esc(p.id)}" aria-label="أضف">+</button>`}</div></div></article>`}
 const PHC="جوالات وتابلت",BRAR={Apple:"أبل",Samsung:"سامسونج",HONOR:"هونر",Xiaomi:"شاومي",HUAWEI:"هواوي",KATWIK:"كاتويك"};
 function renderPhPick(){const ps=P.filter(p=>p.category===PHC),g={};ps.forEach(p=>{const b=brN(p)||"أخرى";(g[b]=g[b]||[]).push(p)});const ks=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);IMU=new Set();
- return `<div class="cpk ph"><h3>📱 وش ماركة جوالك؟</h3><div class="cmd big">${ks.map(b=>{const L=g[b].slice().sort((x,y)=>(+y.featured||0)-(+x.featured||0)||y.price-x.price);return `<button data-brf="${esc(b)}">${imgCol(L.slice(0,1))}<b>${esc(BRAR[b]||b)}</b><small dir="ltr">${esc(b)}</small><em>${ar(g[b].length)} جهاز</em></button>`}).join("")}</div>
+ return `<div class="cpk phs"><h3>📱 وش ماركة جوالك؟</h3><div class="cmd big">${ks.map(b=>{const L=g[b].slice().sort((x,y)=>(+y.featured||0)-(+x.featured||0)||y.price-x.price);return `<button data-brf="${esc(b)}">${imgCol(L.slice(0,1))}${(()=>{const EN={"آيتل":"itel","انفنكس":"Infinix","تكنو":"TECNO","أخرى":""},a=BRAR[b]||b,e=EN[b]!=null?EN[b]:(a!==b?b:"");return `<b>${esc(a)}</b>${e?`<small dir="ltr">${esc(e)}</small>`:""}`})()}<em>${ar(g[b].length)} جهاز</em></button>`}).join("")}</div>
  <button data-phall class="call">📲 عرض كل الجوالات والتابلت <em>${ar(ps.length)}</em></button></div>`}
 function renderBrands(){const el=$("brs");const pick=cat==="__cases"&&!cModel&&cBrand!=="__all";if(view!=="list"||q||cat==="__pc"||pick){el.innerHTML="";el.style.display="none";return}
  const g={};list(true).forEach(p=>{const b=brN(p);if(b)g[b]=(g[b]||0)+1});const ks=Object.keys(g).sort((a,b)=>g[b]-g[a]||a.localeCompare(b));
@@ -1348,7 +1348,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797122140";
+const BUILD="1797122302";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.reload()}catch(e){}},600000);
