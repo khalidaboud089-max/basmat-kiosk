@@ -1269,7 +1269,7 @@ function kindOf(p){if(KND_[p.id]!=null)return KND_[p.id];const n=(p.name||"")+" 
 const isMag=p=>/ماج ?سيف|magsafe|مغناطيس|magnetic/i.test(p.name||"");
 const mdlOf=p=>{const n=(p.name||"").replace(/ايفون|آيفون|iphone/ig," iphone ");const m=n.match(/iphone\s*(\d{2})\s*(برو ماكس|pro max|برو|pro|بلس|plus|اير|air)?/i);return m?(m[1]+" "+(m[2]||"").replace(/pro max/i,"برو ماكس").replace(/pro/i,"برو").replace(/plus/i,"بلس").replace(/air/i,"اير")).trim():""};
 const COMPK={phone:["case","screen","charger","cable","pbank","ear"],tab:["case","screen","charger","cable"],case:["screen","grip","pbank","wless","charger","cholder"],screen:["case","grip"],grip:["case","pbank","cholder"],pbank:["cable","charger","case"],charger:["cable","pbank","wless"],cable:["charger","pbank","ccharger"],ccharger:["cable","cholder"],cholder:["ccharger","cable","grip"],wless:["charger","case","cable"],ear:["ecase","charger","cable"],ecase:["ear"],head:["cable","charger","spk"],spk:["cable","pbank","charger"],watch:["band","charger","wless"],band:["watch"],console:["ctrl","game"],ctrl:["game","console","charger"],game:["ctrl","console"],mem:["cable"]};
-function relScore(p,x,kinds){const kx=kindOf(x);let sc=(kinds.length-kinds.indexOf(kx))*10;const mp=isMag(p),mx=isMag(x);if(mp&&mx)sc+=25;else if(mp&&["grip","pbank","wless","cholder","case"].includes(kx)&&!mx)sc-=8;
+function relScore(p,x,kinds){const kx=kindOf(x);let sc=(kinds.length-kinds.indexOf(kx))*10;if(/ساعة|watch/i.test(x.name||"")&&!["watch","band"].includes(kindOf(p)))sc-=80;if(/ايباد|آيباد|ipad|تابلت/i.test(x.name||"")&&kindOf(p)!=="tab"&&["case","screen"].includes(kx))sc-=80;const mp=isMag(p),mx=isMag(x);if(mp&&mx)sc+=25;else if(mp&&["grip","pbank","wless","cholder","case"].includes(kx)&&!mx)sc-=8;
  const a=mdlOf(p),b=mdlOf(x);if(a&&b){if(a===b)sc+=30;else if(a.split(" ")[0]===b.split(" ")[0])sc+=8;else if(["case","screen"].includes(kx))sc-=40}
  if(brN(p)&&brN(p)===brN(x))sc+=4;if(isOff(x))sc+=6;return sc}
 function compOf(p){const k=kindOf(p),kinds=COMPK[k]||[];const out=[],seen=new Set([p.id]);
@@ -1647,7 +1647,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797203813";
+const BUILD="1797204110";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.replace(location.pathname+"?v="+m[1])}catch(e){}},120000);
