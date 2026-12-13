@@ -504,6 +504,20 @@ main{padding-bottom:150px}
 .xs{grid-column:1/-1;margin-top:10px;border-top:1px dashed #d5e0e7;padding-top:10px;--oc:#e8590c}.xs h4{margin:0 2px 8px;color:#d9480f;font-size:17px}
 #pd .xs{grid-column:1/-1;width:100%;min-width:0}
 .tile.hot{background:linear-gradient(120deg,#c92a2a,#e8590c 55%,#f59f00)!important;box-shadow:0 12px 26px rgba(201,42,42,.3)!important}.tile.hot::before{content:"";position:absolute;top:-40%;bottom:-40%;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);animation:shine2 4s infinite;pointer-events:none}@keyframes shine2{0%{left:-35%}55%,100%{left:120%}}
+
+/* Setup */
+.suh{display:flex;align-items:center;padding:18px;border-radius:22px;color:#fff;background:linear-gradient(120deg,#3b1f6b,#6741d9 55%,#e64980);box-shadow:0 10px 24px rgba(103,65,217,.3);position:relative;overflow:hidden}
+.suh:after{content:"🎮";position:absolute;inset-inline-end:12px;bottom:-14px;font-size:90px;opacity:.18}
+.suh small{display:block;font-weight:800;opacity:.9}.suh b{display:block;font-size:calc(28px*var(--fs));margin:2px 0}.suh span{font-size:14px;opacity:.95}
+.sug{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.sug.big{grid-template-columns:repeat(2,1fr);gap:10px}
+.sug button{background:#fff;border:2px solid #e1d7f7;border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.sug button.ok{border-color:#2b8a3e;background:#f1fbf3}
+.sug .t{width:100%;height:78px;display:grid;place-items:center;background:#f6f3fc;border-radius:12px;overflow:hidden;font-size:34px}.sug.big .t{height:120px}
+.sug .t img{max-width:100%;max-height:100%;object-fit:contain}.sug b{font-size:14px;color:#3b1f6b}.sug small{font-size:12px;color:var(--mut);font-weight:600}
+.sun{gap:10px;margin:12px 0 0}.sun .nx{flex:1;background:linear-gradient(120deg,#6741d9,#e64980)!important;color:#fff!important}
+.supv{margin-top:12px;border-top:1px dashed #d5cdea;padding-top:10px}.supv h5{margin:0 0 4px;color:#5f3dc4;font-size:16px}.supv h5 small{color:var(--mut);font-weight:600}
+.pcs li.su span small{color:#6741d9}.sut{margin:2px 0 0;color:#6741d9;font-weight:700;font-size:13px}
+.pch .pcbk{background:#eef3f6}
 /* مسكات + لغات */
 .lgs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;position:relative;z-index:3}.lgs button{background:rgba(255,255,255,.92);color:var(--deep);border-radius:99px;padding:8px 16px;font-weight:800;font-size:15px;border:0;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 .trh.grip{background:linear-gradient(135deg,#7a3fb0,#b07ae0)}.trs.grip{color:#5e2d8a}
@@ -823,9 +837,34 @@ function pcReq(k){const c=pcSel("cpu");if(k==="gpu")return !!(c&&!pcInfo(c).igpu
 let pcWarn=false;
 function pcEss(k){const c=pcSel("cpu");if(k==="gpu")return !!(c&&!pcInfo(c).igpu);if(k==="cool")return !!(c&&pcInfo(c).tray);return k!=="fan"}
 function pcFix(keep){let ch=1;while(ch){ch=0;PC_.forEach(([k])=>{if(k==="fan"||k===keep)return;const p=pcSel(k);if(p&&!pcOk(k,p)){delete PCS[k];ch=1}})}}
-function pcTot(){let t=0;PC_.forEach(([k])=>{if(k==="fan")(PCS.fan||[]).forEach(id=>{const p=byId(id);if(p)t+=+effP(p)});else{const p=pcSel(k);if(p)t+=+effP(p)}});return t}
+function pcTot(){let t=suTot();PC_.forEach(([k])=>{if(k==="fan")(PCS.fan||[]).forEach(id=>{const p=byId(id);if(p)t+=+effP(p)});else{const p=pcSel(k);if(p)t+=+effP(p)}});return t}
 const effP=p=>{const x=pctOf(p);return x?Math.round(p.price*(100-x))/100:+p.price};
-function renderPC(){const [k,lb,ic]=PC_[pcStep],all=pcAll(k),ok=all.filter(p=>pcOk(k,p)).sort((a,b)=>a.price-b.price),hid=all.length-ok.length,req=pcReq(k);
+
+/* ===== تجميع الـSetup ===== */
+const SU_=[["chair","الكرسي","🪑"],["desk","الطاولة","🪵"],["mon","الشاشة","🖥️"],["arm","حامل الشاشة","🦾"],["kb","الكيبورد","⌨️"],["mouse","الماوس","🖱️"],["pad","ماوس باد","⬛"],["head","السماعة","🎧"],["mic","المايك","🎙️"],["light","الإضاءة","💡"]];
+let SUS={},suMode=null,suSkip=false;const SUT_={};
+function suType(p){if(SUT_[p.id]!=null)return SUT_[p.id];const n=p.name||"",c=p.category||"";let t="";
+ if(c==="جوالات وتابلت")t="";else if(/كرسي/.test(n)&&!/سيار|رحل|كشت|تخييم|للطي|شاطئ/.test(n))t="chair";else if(/طاولة|\bdesk\b/i.test(n)&&!/رحل|كشت|تخييم|للطي/.test(n))t="desk";
+ else if(/حامل شاش|monitor arm/i.test(n))t="arm";else if((/(^|\s)شاشة\s+(ألعاب|العاب|شاومي|[A-Za-z])|gaming monitor|\bmonitor\b/i.test(n))&&!/مبرد|cooler|liquid|panel|قلاية|iphone|جوال|محمول|حامل|كرت|حماية/i.test(n))t="mon";
+ else if(/ماوس ?باد|mouse ?pad/i.test(n))t="pad";else if(/كيبورد|keyboard/i.test(n))t="kb";else if(/ماوس|\bmouse\b/i.test(n))t="mouse";
+ else if(/^مايك|ميكروفون|microphone|مايك (ألعاب|العاب|بودكاست|ستريم)/i.test(n))t="mic";else if(/هيدسيت|headset|سماعة (رأس|ألعاب|العاب|جيمنج)/i.test(n))t="head";
+ else if(c==="كمبيوتر وجيمنج"&&/إضاءة|اضاءة|\bled\b|شريط/i.test(n)&&!/كيبل|cable|مروح|fan|مبرد/i.test(n))t="light";return SUT_[p.id]=t}
+const suAll=k=>P.filter(p=>suType(p)===k&&inSt(p)).sort((a,b)=>effP(a)-effP(b));
+const SUa=()=>SU_.filter(([k])=>suAll(k).length);
+const suSel=k=>SUS[k]&&byId(SUS[k]);
+function suTot(){return Object.keys(SUS).reduce((t,k)=>{const p=suSel(k);return t+(p?+effP(p):0)},0)}
+function suPreview(big){const L=SUa();if(!L.length)return"";return `<div class="sug${big?" big":""}">${L.map(([k,l,e],i)=>{const a=suAll(k),p=a.find(x=>x.image_url)||a[0];return `<button data-sugo="${i}" class="${SUS[k]?"ok":""}"><span class="t">${p&&p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:e}</span><b>${e} ${l}</b><small>${SUS[k]?"✓ مختار":`${ar(a.length)} خيار · من ${sar(effP(a[0]))}`}</small></button>`}).join("")}</div>`}
+function renderSU(){const L=SUa();
+ if(suMode==="intro")return `<div class="pcb"><div class="suh"><div><small>آخر خطوة 🎮</small><b>كمّل الـSetup حقك</b><span>كرسي، طاولة، شاشة، حامل شاشة وغيرها — نرتبها لك خطوة خطوة</span></div></div>
+  <div class="pcn sun"><button data-suskip class="bk">تخطي</button><button data-sugo="0" class="nx">إكمال تجميع الـSetup ←</button></div>${suPreview(true)}${pcSum()}</div>`;
+ const [k,lb,ic]=L[suMode]||L[0],items=suAll(k);
+ const chips=L.map(([kk,l,e],i)=>{const p=suSel(kk);return `<button data-sugo="${i}" class="${i===suMode?"on":""}${p?" ok":""}"><i>${p?"✓":e}</i><span>${l}</span>${p?`<em>${sar(effP(p))}</em>`:""}</button>`}).join("");
+ return `<div class="pcb"><div class="pch"><button data-pcs="${PC_.length-1}" class="pcbk"><i>🛠️</i><span>الجهاز</span><em>${sar(pcTot()-suTot())}</em></button>${chips}</div>
+ <div class="pct"><h3>${ic} Setup ${ar(suMode+1)}/${ar(L.length)}. اختر ${lb} <small>(اختياري)</small></h3></div>
+ <div class="pcg">${items.map(p=>{const pr=effP(p),on=SUS[k]===p.id;return `<button class="pcp${on?" on":""}" data-sup="${esc(p.id)}"><span class="t">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:ic}</span><b>${esc((p.name||"").split("|")[0].trim())}</b><small dir="ltr">${esc(((p.name||"").split("|")[1]||brN(p)||"").trim())}</small><em>${sar(pr)}${pr<+p.price?` <s>${sar(p.price)}</s>`:""}</em>${on?`<i class="ck">✓ مختار</i>`:""}</button>`}).join("")}</div>
+ <div class="pcn">${`<button ${suMode>0?`data-sugo="${suMode-1}"`:`data-suintro`} class="bk">→ السابق</button>`}${suMode<L.length-1?`<button data-sugo="${suMode+1}" class="nx">${SUS[k]?"التالي":"تخطي"} ←</button>`:`<button data-sudone class="nx">خلصت ✓</button>`}</div>${pcSum()}</div>`}
+function suPick(id){const L=SUa(),[k]=L[suMode];if(SUS[k]===id){delete SUS[k];renderGrid();return}SUS[k]=id;if(suMode<L.length-1)suMode++;else suMode=null,pcStep=PC_.length-1,setTimeout(()=>document.querySelector(".pcs")?.scrollIntoView({block:"start"}),0);renderGrid();if(suMode!=null)$("main").scrollTop=0}
+function renderPC(){if(suMode!=null)return renderSU();const [k,lb,ic]=PC_[pcStep],all=pcAll(k),ok=all.filter(p=>pcOk(k,p)).sort((a,b)=>a.price-b.price),hid=all.length-ok.length,req=pcReq(k);
  const chips=PC_.map(([kk,l,e],i)=>{const s=kk==="fan"?(PCS.fan||[]).length:pcSel(kk);return `<button data-pcs="${i}" class="${i===pcStep?"on":""}${s?" ok":""}"><i>${s?"✓":e}</i><span>${l}</span>${s&&kk!=="fan"?`<em>${sar(effP(s))}</em>`:kk==="fan"&&s?`<em>${ar(s)} قطعة</em>`:""}</button>`}).join("");
  const why={cpu:"",mb:"نعرض بس اللوحات اللي تركب على معالجك",ram:"نعرض بس الرام اللي تدعمه لوحتك",gpu:"",ssd:"",cool:"نعرض بس المبردات اللي تكفي حرارة معالجك",psu:`يحتاج جهازك باور ${ar(pcNeedW())} واط أو أكثر`,case:"نعرض بس الكيسات اللي تدخل فيها لوحتك",fan:"مراوح وكيابل إضاءة — اختيارية"}[k];
  const sel=k==="fan"?new Set(PCS.fan||[]):new Set(PCS[k]?[PCS[k]]:[]);
@@ -835,15 +874,18 @@ function renderPC(){const [k,lb,ic]=PC_[pcStep],all=pcAll(k),ok=all.filter(p=>pc
  return `<div class="pcb"><div class="pch">${chips}</div>
  <div class="pct"><h3>${ic} ${pcStep+1}. اختر ${lb}${req?"":` <small>(اختياري)</small>`}</h3>${why?`<p>${why}</p>`:""}${hid>0?`<p class="hd">🚫 أخفينا ${ar(hid)} قطعة ما تتوافق مع اختياراتك</p>`:""}</div>
  <div class="pcg">${items}</div>
- <div class="pcn">${pcStep>0?`<button data-pcs="${pcStep-1}" class="bk">→ السابق</button>`:"<span></span>"}${pcStep<PC_.length-1?`<button data-pcs="${pcStep+1}" class="nx">${PCS[k]||(k==="fan"&&(PCS.fan||[]).length)?"التالي":req&&ok.length?"تخطي":"التالي"} ←</button>`:""}</div>
- <div class="pcs"><h4>🛠️ تجميعتك</h4>${list?`<ul>${list}</ul>`:`<p>ما اخترت شي للحين — ابدأ بالمعالج</p>`}
- <div class="tt"><span>الإجمالي</span><b>${sar(pcTot())}</b></div>
+ <div class="pcn">${pcStep>0?`<button data-pcs="${pcStep-1}" class="bk">→ السابق</button>`:"<span></span>"}${pcStep===PC_.length-1&&SUa().length?`<button data-suintro class="nx">التالي: الـSetup 🎮 ←</button>`:""}${pcStep<PC_.length-1?`<button data-pcs="${pcStep+1}" class="nx">${PCS[k]||(k==="fan"&&(PCS.fan||[]).length)?"التالي":req&&ok.length?"تخطي":"التالي"} ←</button>`:""}</div>
+ ${pcSum()}</div>`}
+function pcSum(){const miss=PC_.filter(([kk])=>kk!=="fan"&&pcEss(kk)&&!PCS[kk]).map(([kk,l])=>({k:kk,l,na:!pcAll(kk).some(p=>pcOk(kk,p))}));
+ const list=PC_.filter(([kk])=>kk==="fan"?(PCS.fan||[]).length:PCS[kk]).map(([kk,l])=>kk==="fan"?(PCS.fan||[]).map(id=>byId(id)).filter(Boolean).map(p=>`<li><span>${esc((p.name||"").split("|").pop().trim())}</span><b>${sar(effP(p))}</b><button class="rx" data-pcxf="${esc(p.id)}" aria-label="حذف">✕</button></li>`).join(""):`<li><span><small>${l}:</small> ${esc((pcSel(kk).name||"").split("|").pop().split("—")[0].trim())}</span><b>${sar(effP(pcSel(kk)))}</b><button class="rx" data-pcx="${kk}" aria-label="حذف">✕</button></li>`).join("")+SU_.filter(([kk])=>SUS[kk]&&suSel(kk)).map(([kk,l])=>`<li class="su"><span><small>${l}:</small> ${esc((suSel(kk).name||"").split("|")[0].trim())}</span><b>${sar(effP(suSel(kk)))}</b><button class="rx" data-sux="${kk}" aria-label="حذف">✕</button></li>`).join("");
+ return `<div class="pcs"><h4>🛠️ تجميعتك</h4>${list?`<ul>${list}</ul>`:`<p>ما اخترت شي للحين — ابدأ بالمعالج</p>`}
+ <div class="tt"><span>الإجمالي</span><b>${sar(pcTot())}</b></div>${Object.keys(SUS).length?`<p class="sut">منها الـSetup: ${sar(suTot())}</p>`:""}
  ${list&&miss.length?`<div class="pcw${pcWarn?" hot":""}"><b>⚠️ انتبه — الجهاز ما يشتغل بدون:</b><ul>${miss.map(m=>`<li>${m.l}${m.na?` <small>— غير متوفر حالياً، اطلبه من الموظف</small>`:` <button data-pcs="${pcIx(m.k)}">اختر ←</button>`}</li>`).join("")}</ul>${pcWarn?`<p>متأكد تبي تضيف التجميعة بدونها؟</p><div class="ac"><button data-pcadd2>إيه، أضفها كذا</button><button data-pcs="${pcIx(miss.find(m=>!m.na)?.k||miss[0].k)}" class="rs">أكمل الناقص</button></div>`:""}</div>`:""}
- <div class="ac"><button data-pcadd ${list?"":"disabled"}>${miss.length?"أضف المختار للسلة":"أضف التجميعة كاملة للسلة"}</button>${list?`<button data-pcrst class="rs">ابدأ من جديد</button>`:""}</div></div></div>`}
+ <div class="ac"><button data-pcadd ${list?"":"disabled"}>${miss.length?"أضف المختار للسلة":"أضف التجميعة كاملة للسلة"}</button>${list?`<button data-pcrst class="rs">ابدأ من جديد</button>`:""}</div>${suMode==null&&!Object.keys(SUS).length&&SUa().length?`<div class="supv"><h5>🎮 كمّل الـSetup حقك <small>اختياري</small></h5>${suPreview()}</div>`:""}</div>`}
 function pcPick(id){const [k]=PC_[pcStep];if(k==="fan"){const s=new Set(PCS.fan||[]);s.has(id)?s.delete(id):s.add(id);PCS.fan=[...s];renderGrid();return}
  if(PCS[k]===id){delete PCS[k];renderGrid();return}PCS[k]=id;pcFix(k);if(pcStep<PC_.length-1)pcStep++;renderGrid();$("main").scrollTop=0}
 function pcTryAdd(){const miss=PC_.some(([kk])=>kk!=="fan"&&pcEss(kk)&&!PCS[kk]);if(miss&&!pcWarn){pcWarn=true;renderGrid();setTimeout(()=>document.querySelector(".pcw")?.scrollIntoView({block:"center"}),0);return}pcAdd()}
-function pcAdd(){pcWarn=false;const ids=[];PC_.forEach(([k])=>{if(k==="fan")ids.push(...(PCS.fan||[]));else if(PCS[k])ids.push(PCS[k])});ids.forEach(id=>add(id,1,true));renderAll();toast("🛠️ انضافت التجميعة كاملة لطلبك");PCS={};pcStep=0;renderGrid()}
+function pcAdd(){pcWarn=false;const ids=Object.values(SUS);PC_.forEach(([k])=>{if(k==="fan")ids.push(...(PCS.fan||[]));else if(PCS[k])ids.push(PCS[k])});ids.forEach(id=>add(id,1,true));renderAll();toast("🛠️ انضافت التجميعة كاملة لطلبك");PCS={};SUS={};suMode=null;pcStep=0;renderGrid()}
 
 /* ===== شريحة STC (كشك مساعد) ===== */
 let SIM={},simStep=0,simField="id";
@@ -911,7 +953,7 @@ function i18Node(root){if(i18Busy)return;i18Busy=true;try{const w=document.creat
 new MutationObserver(ms=>{if(LANG==="ar"||i18Busy)return;for(const m of ms){if(m.type==="characterData"){const n=m.target;if(n.__ar!=null&&n.nodeValue!==trS(n.__ar)&&/[؀-ۿ]/.test(n.nodeValue)){n.__ar=n.nodeValue}i18Node(n.parentNode||document.body)}else m.addedNodes.forEach(n=>{if(n.nodeType===1)i18Node(n);else if(n.nodeType===3&&n.parentNode)i18Node(n.parentNode)})}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 function setLang(l){const x=LANGS.find(z=>z[0]===l)||LANGS[0];LANG=x[0];document.documentElement.lang=LANG;document.documentElement.dir=x[2];document.body.classList.toggle("ltr",x[2]==="ltr");i18Node(document.body);document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===LANG));const g=$("langBtn");if(g)g.querySelector("span").textContent=x[1];$("langOv")&&$("langOv").classList.remove("on")}
 
-function goBack(){if(cat===PHC&&!q&&phT&&!phAll){phT="";sub="";renderGrid();$("main").scrollTop=0;return}if(cat===PHC&&!q&&(brandF||phAll)){brandF="";phAll=false;phT="";sub="";renderGrid();$("main").scrollTop=0;return}if(cat==="__pc"&&!q&&pcStep>0){pcStep--;renderGrid();$("main").scrollTop=0;return}if(cat==="__cases"&&!q&&(cModel||cFam||cBrand||cPlat)){if(cModel)cModel="";else if(cFam)cFam="";else if(cBrand){cBrand=cBrand==="__all"||!cPlat?(cPlat="",""):""}else cPlat="";renderGrid();$("main").scrollTop=0;return}if(sub){sub="";renderGrid();$("main").scrollTop=0;return}if(q){q="";$("q").value="";if(cat==="all"&&!goBack.c){goHome();return}renderGrid();return}goHome()}
+function goBack(){if(cat===PHC&&!q&&phT&&!phAll){phT="";sub="";renderGrid();$("main").scrollTop=0;return}if(cat===PHC&&!q&&(brandF||phAll)){brandF="";phAll=false;phT="";sub="";renderGrid();$("main").scrollTop=0;return}if(cat==="__pc"&&!q&&suMode!=null){suMode=suMode==="intro"?null:suMode>0?suMode-1:"intro";renderGrid();$("main").scrollTop=0;return}if(cat==="__pc"&&!q&&pcStep>0){pcStep--;renderGrid();$("main").scrollTop=0;return}if(cat==="__cases"&&!q&&(cModel||cFam||cBrand||cPlat)){if(cModel)cModel="";else if(cFam)cFam="";else if(cBrand){cBrand=cBrand==="__all"||!cPlat?(cPlat="",""):""}else cPlat="";renderGrid();$("main").scrollTop=0;return}if(sub){sub="";renderGrid();$("main").scrollTop=0;return}if(q){q="";$("q").value="";if(cat==="all"&&!goBack.c){goHome();return}renderGrid();return}goHome()}
 const PSRE=/بلايستيشن|playstation|\bps\s?[45]\b|dualsense|شريط لعبة/i;
 function splitCat(p){if(p.category==="ساعات ذكية")p.category="الساعات";if(p.category==="ألعاب وبلايستيشن")p.category=PSRE.test(p.name||"")||/^(sony|ea sports|rockstar games|mojang studios)$/i.test(p.brand||"")?"بلايستيشن والأشرطة":"ألعاب"}
 /* ===== واجهة العرض المتحركة (صورتين فوق العروض) ===== */
@@ -1205,13 +1247,19 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,[data-ope
   if(d.lang){setLang(d.lang);return}
   if(d.pht){phT=d.pht;renderGrid();$("main").scrollTop=0;return}
   if(d.brf!=null){if(cat===PHC&&phT&&d.brf!==brandF)phT="";brandF=d.brf;renderGrid();$("main").scrollTop=0;return}
-  if(d.pcs!=null){pcWarn=false;pcStep=+d.pcs;renderGrid();$("main").scrollTop=0;return}
+  if(d.pcs!=null){pcWarn=false;suMode=null;pcStep=+d.pcs;renderGrid();$("main").scrollTop=0;return}
   if(d.pcp){pcPick(d.pcp);return}
+  if("suintro" in d){suMode="intro";renderGrid();$("main").scrollTop=0;return}
+  if(d.sugo!=null){suMode=+d.sugo;renderGrid();$("main").scrollTop=0;return}
+  if("suskip" in d){suMode=null;suSkip=true;pcStep=PC_.length-1;renderGrid();setTimeout(()=>document.querySelector(".pcs")?.scrollIntoView({block:"start"}),0);return}
+  if("sudone" in d){suMode=null;pcStep=PC_.length-1;renderGrid();setTimeout(()=>document.querySelector(".pcs")?.scrollIntoView({block:"start"}),0);return}
+  if(d.sup){suPick(d.sup);return}
+  if(d.sux){delete SUS[d.sux];renderGrid();return}
   if("pcadd" in d){pcTryAdd();return}
   if("pcadd2" in d){pcAdd();return}
   if(d.pcx){delete PCS[d.pcx];pcWarn=false;renderGrid();toast("انشالت القطعة من التجميعة");return}
   if(d.pcxf){PCS.fan=(PCS.fan||[]).filter(x=>x!==d.pcxf);renderGrid();return}
-  if("pcrst" in d){PCS={};pcStep=0;pcWarn=false;renderGrid();return}
+  if("pcrst" in d){PCS={};SUS={};suMode=null;pcStep=0;pcWarn=false;renderGrid();return}
   if(d.cm){cModel=d.cm;renderGrid();$("main").scrollTop=0;return}
   if("cchg" in d){cModel="";renderGrid();$("main").scrollTop=0;return}
   if(d.act){if(d.act==="help")$("helpOv").classList.add("on");else if(d.act==="scan")openCam();else if(d.act==="ss")showAttract();else{const b=document.documentElement.style.getPropertyValue("--fs")==="1.18";document.documentElement.style.setProperty("--fs",b?"1":"1.18");$("bigL").textContent=b?"تكبير الخط":"تصغير الخط"}return}
@@ -1409,7 +1457,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797124320";
+const BUILD="1797124593";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.replace(location.pathname+"?v="+m[1])}catch(e){}},120000);
