@@ -691,10 +691,10 @@ let P=[],B=[],A=[],O=[],PUB={},COUP=[];
 async function load(){
   try{
     const [p,b,a,o,s]=await Promise.all([
-      rest("ks_products?select=id,barcode,name,category,brand,price,old_price,qty,image_url,images,colors,featured,sort,salla_id,crystal_code,no_discount,no_gift,max_qty,updated_at&active=eq.true&order=sort.asc,name.asc&limit=3000"),
+      rest("ks_products?select=id,barcode,name,category,brand,price,old_price,qty,image_url,images,colors,featured,sort,salla_id,crystal_code,no_discount,no_gift,max_qty,updated_at,i18n&active=eq.true&order=sort.asc,name.asc&limit=3000"),
       rest("ks_bundles?select=*&active=eq.true"),rest("ks_ads?select=*&active=eq.true&order=sort.asc"),
       rest("ks_offers?select=*&active=eq.true&order=sort.asc").catch(()=>[]),rest("ks_settings?select=value&key=eq.public")]);
-    P=p.map(x=>({...x,price:+x.price}));B=b;A=a;O=o||[];PUB=(s[0]&&s[0].value)||{};LIVE=true;rpc("ks_top_products",{p_days:60}).then(t=>{TOPN=t||[];renderTop();shwStart()}).catch(()=>{});
+    P=p.map(x=>({...x,price:+x.price}));try{P.forEach(x=>{if(x.i18n&&x.name)for(const l in x.i18n){if(!I18N[l])continue;const v=x.i18n[l];if(typeof v==="string")I18N[l][x.name.trim()]=v;else if(v&&typeof v==="object"){if(v.n)I18N[l][x.name.trim()]=v.n;if(v.w)(v.w||[]).forEach(([a,b])=>I18N[l][a]=b)}}});if(LANG!=="ar")i18Node(document.body)}catch(e){}B=b;A=a;O=o||[];PUB=(s[0]&&s[0].value)||{};LIVE=true;rpc("ks_top_products",{p_days:60}).then(t=>{TOPN=t||[];renderTop();shwStart()}).catch(()=>{});
   }catch(e){
     const d=demoDB();P=d.products.filter(x=>x.active!==false);B=d.bundles.filter(x=>x.active);A=d.ads.filter(x=>x.active);O=d.offers.filter(x=>x.active);PUB=d.settings.public;COUP=d.settings.coupons||[];LIVE=false;
   }
@@ -1457,7 +1457,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797124593";
+const BUILD="1797124912";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.replace(location.pathname+"?v="+m[1])}catch(e){}},120000);
