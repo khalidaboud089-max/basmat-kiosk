@@ -541,7 +541,7 @@ main{padding-bottom:150px}
 .fxp{font-size:calc(46px*var(--fs));font-weight:900;color:#0b7285;margin:6px 0}.fxa{display:inline-block;border-radius:99px;padding:8px 16px;font-weight:800;margin:4px 0 8px}.fxa.fxok{background:#ebfbee;color:#2b8a3e}.fxa.fxno{background:#fff4e6;color:#d9480f}
 .fxr p{color:var(--mut);font-weight:600;margin:6px 0}.fxr .fxw{color:var(--deep);background:#f1f8fb;border-radius:14px;padding:10px}
 .fxb{display:flex;gap:10px;margin-top:12px}.fxb button{flex:1;padding:14px;border-radius:16px;border:0;font-weight:800;font-size:15px;background:#0b7285;color:#fff}.fxb .rs{background:#eef3f6;color:var(--deep)}
-#pdOv{align-items:flex-start;padding-top:86px}#pdOv .pd{max-height:calc(100vh - 100px);margin:0 auto}
+#pdOv{align-items:flex-start;padding-top:86px}#pdOv .pd{max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);margin:0 auto;padding-bottom:28px}
 .xs.sim{--oc:#1f5f7f}.xs.sim h4{color:#1f5f7f}
 #pd .xs{grid-column:1/-1!important;width:100%}
 /* مسكات + لغات */
@@ -1272,10 +1272,10 @@ const COMPK={phone:["case","screen","charger","cable","pbank","ear"],tab:["case"
 function relScore(p,x,kinds){const kx=kindOf(x);let sc=(kinds.length-kinds.indexOf(kx))*10;if(/ساعة|watch/i.test(x.name||"")&&!["watch","band"].includes(kindOf(p)))sc-=80;if(/ايباد|آيباد|ipad|تابلت/i.test(x.name||"")&&kindOf(p)!=="tab"&&["case","screen"].includes(kx))sc-=80;const mp=isMag(p),mx=isMag(x);if(mp&&mx)sc+=25;else if(mp&&["grip","pbank","wless","cholder","case"].includes(kx)&&!mx)sc-=8;
  const a=mdlOf(p),b=mdlOf(x);if(a&&b){if(a===b)sc+=30;else if(a.split(" ")[0]===b.split(" ")[0])sc+=8;else if(["case","screen"].includes(kx))sc-=40}
  if(brN(p)&&brN(p)===brN(x))sc+=4;if(isOff(x))sc+=6;return sc}
-function compOf(p){const k=kindOf(p),kinds=COMPK[k]||[];const out=[],seen=new Set([p.id]);
+function compOf(p){const k=kindOf(p),mg=isMag(p)&&["case","grip","pbank","wless","cholder"].includes(k);const kinds=mg?["grip","cholder","pbank","wless","case","screen"].filter(x=>x!==k):(COMPK[k]||[]);const out=[],seen=new Set([p.id]);
  B.filter(b=>b.trigger_id===p.id).forEach(b=>{const f=byId(b.offer_id);if(inSt(f)&&!seen.has(f.id)){seen.add(f.id);out.push([f,+b.discount_pct===50?"بنص السعر":"-"+ar(b.discount_pct)+"٪"])}});
- if(kinds.length){const L=P.filter(x=>inSt(x)&&!seen.has(x.id)&&kinds.includes(kindOf(x))).map(x=>[x,relScore(p,x,kinds)]).filter(([,s])=>s>0).sort((a,b)=>b[1]-a[1]);const per={};
-  for(const [x] of L){const kx=kindOf(x);if((per[kx]=(per[kx]||0)+1)>3)continue;out.push([x]);seen.add(x.id);if(out.length>=10)break}}
+ if(kinds.length){let L=P.filter(x=>inSt(x)&&!seen.has(x.id)&&kinds.includes(kindOf(x)));if(mg)L=L.filter(x=>kindOf(x)==="screen"?true:isMag(x));L=L.map(x=>[x,relScore(p,x,kinds)]).filter(([,s])=>s>0).sort((a,b)=>mg?(kinds.indexOf(kindOf(a[0]))-kinds.indexOf(kindOf(b[0]))||b[1]-a[1]):b[1]-a[1]);const per={},lim=mg?5:3;
+  for(const [x] of L){const kx=kindOf(x);if((per[kx]=(per[kx]||0)+1)>lim)continue;out.push([x]);seen.add(x.id);if(out.length>=(mg?18:10))break}}
  else{const rel=[p.category,...(COMP[p.category]||[])];P.filter(x=>inSt(x)&&!seen.has(x.id)&&rel.slice(1).includes(x.category)).slice(0,8).forEach(x=>out.push([x]))}
  return out}
 function simOf(p){const k=kindOf(p),pr=+unit(p)||1,ex=new Set([p.id]);let L=P.filter(x=>inSt(x)&&x.id!==p.id&&(k?kindOf(x)===k:x.category===p.category));
@@ -1647,7 +1647,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797204110";
+const BUILD="1797204709";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.replace(location.pathname+"?v="+m[1])}catch(e){}},120000);
