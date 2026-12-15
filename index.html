@@ -1658,10 +1658,11 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797287990";
-setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
+const BUILD="1797295902";
+let __act=Date.now();["pointerdown","keydown","input"].forEach(e=>document.addEventListener(e,()=>__act=Date.now(),{passive:true,capture:true}));
+setInterval(async()=>{try{if(location.protocol==="file:")return;const att=!document.getElementById("attract").classList.contains("hide"),idle=Date.now()-__act>20000&&!Object.keys(cart).length&&!$("adm").classList.contains("on");if(!att&&!idle)return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
- if(m&&m[1]!==BUILD)location.replace(location.pathname+"?v="+m[1])}catch(e){}},120000);
+ if(m&&m[1]!==BUILD)location.replace(location.pathname+"?v="+m[1])}catch(e){}},30000);
 /* ملء الشاشة: أول لمسة تخفي شريط كروم والتبويبات */
 function goFull(){const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement||document.body.classList.contains("adm-on")||matchMedia("(display-mode: fullscreen)").matches)return;
  try{const p=(e.requestFullscreen||e.webkitRequestFullscreen).call(e,{navigationUI:"hide"});if(p&&p.catch)p.catch(()=>{})}catch(_){}}
