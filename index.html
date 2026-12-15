@@ -474,7 +474,7 @@ main{padding-bottom:150px}
 .clrs .sw[style*="transparent"]{background:repeating-conic-gradient(#e6ecf0 0 25%,#fff 0 50%) 0 0/12px 12px!important}
 #pd [data-pdadd]{white-space:nowrap;flex:1 1 auto;min-width:140px;padding-inline:12px}#pd .qty button{width:44px}#pd .clrs .cl{flex-basis:100%}
 
-.thb{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}.thb button{width:52px;height:52px;border-radius:12px;background:#fff;border:2px solid #dde7ee;padding:3px}.thb button.on{border-color:var(--deep)}.thb img{width:100%;height:100%;object-fit:contain}
+#pd .im{touch-action:pan-y}#pd .im>img{user-select:none;-webkit-user-drag:none;will-change:transform}.thb{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}.thb button{width:52px;height:52px;border-radius:12px;background:#fff;border:2px solid #dde7ee;padding:3px}.thb button.on{border-color:var(--deep)}.thb img{width:100%;height:100%;object-fit:contain}
 .clrs .sw:disabled{cursor:not-allowed}
 
 #kbHide{position:fixed;left:50%;transform:translateX(-50%);bottom:auto;top:auto;z-index:9999;display:none;align-items:center;gap:6px;background:var(--deep);color:#fff;border:0;border-radius:99px;padding:10px 22px;font-weight:800;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.3)}#kbHide.on{display:flex}
@@ -1132,7 +1132,12 @@ ${tripList().length>=3?`<button class="tile ph2" data-c="__trip" style="--ic:#b5
 `+
   CATS.map(c=>{const p=repOf(c);return p?`<button class="tile ph2" data-c="${esc(c)}" style="${catCol(c)}"><span class="pic"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`
    :`<button class="tile" data-c="${esc(c)}" style="${catCol(c)}"><span class="ic">${catIc(c)}</span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`}).join("")+
-  `<div class="qa"><button data-act="scan"><span class="i">${I.scan}</span>امسح الكود</button><button data-act="help"><span class="i">${I.help}</span>كيف أطلب؟</button><button data-act="big"><span class="i">${I.text}</span><span id="bigL">تكبير الخط</span></button><button data-c="offers"><span class="i">${I.offers}</span>العروض</button></div>`}
+  `<div class="qa"><button data-act="scan"><span class="i">${I.scan}</span>امسح الكود</button><button data-act="help"><span class="i">${I.help}</span>كيف أطلب؟</button><button data-act="big"><span class="i">${I.text}</span><span id="bigL">تكبير الخط</span></button><button data-c="offers"><span class="i">${I.offers}</span>العروض</button></div>`;ordTiles()}
+function ordTiles(){const T=$("tiles");if(!T)return;const S=window.__shwN||(window.__shwN=$("shw"));const q=k=>T.querySelector(`:scope>[data-c="${CSS.escape(k)}"]`);
+ const first=["__cases","__grip","شواحن وكيابل",PHC,"__fix","سماعات"].map(q).filter(Boolean),qa=T.querySelector(":scope>.qa"),all=q("all"),off=q("offers");
+ let ref=T.firstChild;first.forEach(el=>{T.insertBefore(el,ref);ref=el.nextSibling});
+ if(S){T.insertBefore(S,ref);ref=S.nextSibling}if(off){T.insertBefore(off,ref)}
+ if(all)T.insertBefore(all,qa||null)}
 function showList(c){if(view!=="list")try{history.pushState({ks:1},"")}catch(e){}sub="";brandF="";phT="";fixT="";fixM="";fixC="";phAll=false;cPlat="";cBrand="";cFam="";cModel="";view="list";$("shop").classList.add("inlist");cat=c;$("home").classList.add("hide");$("plist").classList.remove("hide");$("homeBtn").classList.remove("hide");renderGrid();$("main").scrollTop=0}
 function goHome(){sub="";view="home";$("shop").classList.remove("inlist");q="";$("q").value="";$("plist").classList.add("hide");$("home").classList.remove("hide");$("homeBtn").classList.add("hide");renderGrid();$("main").scrollTop=0}
 const img=p=>p&&p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="ph">${catIc(p&&p.category)}</span>`;
@@ -1157,6 +1162,12 @@ function vNote(V,sel){return V.o.map((o,k)=>(V.o.length>1||!isClrO(o)?o.n+": ":"
 function varRow(p){const V=VO(p);if(!V)return null;
  return `<div id="pvBox">${V.o.map((o,k)=>{const c=isClrO(o),sv=pdVar[k];return `<div class="clrs${c?"":" txo"}${pdMiss&&sv==null?" need":""}"><span class="cl">اختر ${esc(o.n)}: <b>${esc(sv!=null?enAr(sv):"")}</b>${sv==null?`<i class="req">* مطلوب</i>`:""}</span>${o.v.map(v=>{const ok=vOk(V,k,v.n,pdVar),on=sv===v.n;return c?`<button class="sw${on?" on":""}${ok?"":" so"}" data-pvar="${k}|${esc(v.n)}" ${ok?"":"disabled"} title="${esc(enAr(v.n))}" style="background:${vHex(v.n)}" aria-label="${esc(enAr(v.n))}"></button>`:`<button class="tch${on?" on":""}${ok?"":" so"}" data-pvar="${k}|${esc(v.n)}" ${ok?"":"disabled"}>${esc(enAr(v.n))}</button>`}).join("")}</div>`}).join("")}</div>`}
 function galRow(p){const im=(p.images||[]).filter(Boolean);if(im.length<2)return"";return `<div class="thb">${im.slice(0,6).map((u,i)=>`<button data-pimg="${esc(u)}" class="${i===0?"on":""}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>`}
+function pdGal(dir){const bs=[...document.querySelectorAll("#pd .thb button")];if(bs.length<2)return;let i=bs.findIndex(b=>b.classList.contains("on"));if(i<0)i=0;const n=(i+dir+bs.length)%bs.length,im=document.querySelector("#pd .im img");if(im){im.style.transition="none";im.style.transform=`translateX(${dir>0?-40:40}px)`;im.style.opacity=".3";requestAnimationFrame(()=>{im.style.transition="transform .22s ease,opacity .22s ease";im.style.transform="";im.style.opacity=""})}pdSetImg(bs[n].dataset.pimg)}
+(()=>{let x0=null,y0=0,t0=0;const inIm=e=>e.target.closest&&e.target.closest("#pd .im")&&!e.target.closest(".thb");
+ document.addEventListener("pointerdown",e=>{if(!inIm(e))return;x0=e.clientX;y0=e.clientY;t0=Date.now()},{passive:true});
+ document.addEventListener("pointermove",e=>{if(x0==null)return;const im=document.querySelector("#pd .im img"),dx=e.clientX-x0;if(im&&Math.abs(dx)>Math.abs(e.clientY-y0)){im.style.transition="none";im.style.transform=`translateX(${dx*.6}px)`}},{passive:true});
+ const end=e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;const im=document.querySelector("#pd .im img");if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){window.__pdSw=Date.now();pdGal(dx>0?1:-1)}else if(im){im.style.transition="transform .18s";im.style.transform=""}};
+ document.addEventListener("pointerup",end,{passive:true});document.addEventListener("pointercancel",e=>{x0=null;const im=document.querySelector("#pd .im img");if(im){im.style.transition="transform .18s";im.style.transform=""}},{passive:true});})();
 function pdSetImg(u){const im=document.querySelector("#pd .im img");if(im&&u){im.src=u;im.style.visibility=""}document.querySelectorAll("#pd .thb button").forEach(b=>b.classList.toggle("on",b.dataset.pimg===u))}
 function wrOf(p){const w=Object.assign({on:true,text:"ضمان سنتين",off:["باقات التوفير","ألعاب"]},PUB.warranty||{});if(!w.on||(w.off||[]).includes(p.category))return"";return (w.cats&&w.cats[p.category])||w.text}
 function tags(p){const t=[];const b=bogoOf(p),o=pctOf(p),bn=bundleFor(p.id);if(b)t.push(`<span class="tg g">${esc(bogoLbl(b))}</span>`);if(o)t.push(`<span class="tg">خصم ${ar(o.pct)}٪</span>`);else if(+p.old_price>p.price)t.push(`<span class="tg">وفّر ${ar(Math.round((1-p.price/p.old_price)*100))}٪</span>`);if(bn)t.push(`<span class="tg b">🎁 معه عرض</span>`);return t.join("")}
@@ -1647,7 +1658,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797204810";
+const BUILD="1797287990";
 setInterval(async()=>{try{if(location.protocol==="file:"||document.getElementById("attract").classList.contains("hide"))return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
  if(m&&m[1]!==BUILD)location.replace(location.pathname+"?v="+m[1])}catch(e){}},120000);
