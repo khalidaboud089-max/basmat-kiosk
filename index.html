@@ -597,6 +597,8 @@ body.ltr .sp,body.ltr .tile .lb,body.ltr .pcs,body.ltr .cpk{text-align:left}
 .mpr b,.mpr del{white-space:nowrap;display:inline-flex;gap:3px;align-items:baseline}.mpr b *,.mpr del *{display:inline!important}
 
 .pcm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.pcm button{background:#fff;border:2px solid color-mix(in srgb,var(--ic) 30%,#fff);border-radius:20px;overflow:hidden;padding:0;display:flex;flex-direction:column;text-align:start}.pcm .col{width:100%;aspect-ratio:1/.85;display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#e6edf1}.pcm .col span{background:#fff;position:relative}.pcm .col img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}.pcm .pic{aspect-ratio:1/.85;display:grid;place-items:center;font-size:64px;background:#f4f1fb}.pcm .lb{background:var(--ic);color:#fff;padding:12px 14px}.pcm .lb b{display:block;font-size:calc(19px*var(--fs))}.pcm .lb small{display:block;opacity:.85;font-size:calc(13px*var(--fs));margin-top:3px;line-height:1.4}
+
+.camw{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:4/3}.camw video{width:100%;height:100%;object-fit:cover;display:block}.camf{position:absolute;inset:18% 12%;border:3px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}.caml{position:absolute;left:14%;right:14%;top:50%;height:2px;background:#ff3b3b;box-shadow:0 0 10px #ff3b3b;animation:caml 1.6s ease-in-out infinite}@keyframes caml{0%,100%{top:22%}50%{top:78%}}#camTop{font-size:20px;width:40px;height:34px;flex:none;border:0;border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}#scanTip{cursor:pointer}
 </style>
 </head>
 <body>
@@ -616,7 +618,7 @@ body.ltr .sp,body.ltr .tile .lb,body.ltr .pcs,body.ltr .cpk{text-align:left}
   <header class="top">
     <div class="tr"><button class="lg" id="logoBtn" aria-label="بصمة الاهتمام"><img id="sideLogo" alt=""></button>
       <div class="tt"><b id="secT">وش تبي اليوم؟</b><small id="secS">اختر من الأقسام</small></div>
-      <label class="search">${I.search}<input id="q" type="search" placeholder="ابحث عن منتج…" autocomplete="off" aria-label="بحث"></label>
+      <label class="search">${I.search}<input id="q" type="search" placeholder="ابحث عن منتج…" autocomplete="off" aria-label="بحث"><button type="button" id="camTop" aria-label="امسح بالكاميرا" data-noi18n>📷</button></label>
       <button class="hb hide" id="homeBtn">${I.back}رجوع</button><button class="hb hide" id="homeTop" aria-label="الرئيسية" data-noi18n>🏠</button><button class="hb langb" id="langBtn" data-noi18n aria-label="Language"><b>🌐</b><span>EN</span></button><button class="hb cartb" id="topCart" aria-label="السلة">${I.cart}<i id="cnt2">0</i></button><button class="hb" id="restart" aria-label="ابدأ من جديد">${I.reset}</button></div>
   </header>
   <main id="main">
@@ -625,7 +627,7 @@ body.ltr .sp,body.ltr .tile .lb,body.ltr .pcs,body.ltr .cpk{text-align:left}
       <div class="tiles" id="tiles"></div>
     </section>
     <section id="plist" class="hide">
-      <div class="scan" id="scanTip"><span class="si">${I.scan}</span><span>شفت منتج على الرف؟<small>قرّب الباركود من القارئ وينضاف لطلبك</small></span></div>
+      <div class="scan" id="scanTip"><span class="si">${I.scan}</span><span>شفت منتج على الرف؟<small>اضغط هنا وقرّب الباركود من الكاميرا 📷</small></span></div>
       <div class="strip" id="strip"></div>
       <div class="subs" id="subs"></div><div class="brs" id="brs"></div><div class="row2"><h2 id="found"></h2><div class="sort" id="sort"><button data-s="" aria-pressed="true">المقترح</button><button data-s="lo">الأرخص</button><button data-s="hi">الأغلى</button></div></div>
       <div class="grid" id="grid"></div>
@@ -675,7 +677,7 @@ body.ltr .sp,body.ltr .tile .lb,body.ltr .pcs,body.ltr .cpk{text-align:left}
   <p style="font-size:calc(19px*var(--fs));color:var(--ink);line-height:2">1. اختر المنتج من الأقسام أو امسح الباركود حقه<br>2. اضغط زر <b>+</b> ويروح لطلبك<br>3. اضغط <b>إتمام الطلب</b> واكتب رقم جوالك<br>4. ادفع بالشبكة أو عند الكاشير<br>تحتاج مساعدة؟ أي موظف بالفرع يخدمك 💙</p>
   <button class="btn" data-close="helpOv" style="width:100%">فهمت</button></div></div>
 <!-- كاميرا -->
-<div class="ov" id="camOv"><div class="box"><h2>وجّه الكاميرا على الكود</h2><p>QR أو باركود المنتج</p><video id="camV" playsinline muted style="width:100%;border-radius:18px;background:#000;aspect-ratio:3/4;object-fit:cover"></video><div class="btns"><button class="btn gh" id="camX">إلغاء</button></div></div></div>
+<div class="ov" id="camOv"><div class="box"><h2>وجّه الكاميرا على الكود</h2><p>QR أو باركود المنتج</p><div class="camw"><video id="camV" playsinline muted></video><i class="camf"></i><b class="caml"></b></div><p id="camMsg" style="min-height:1.4em"></p><div class="btns"><button class="btn gh" id="camX">إلغاء</button><button class="btn gh" id="camSw">🔄 بدّل الكاميرا</button></div></div></div>
 <!-- دخول الموظفين -->
 <div class="ov" id="pinOv"><div class="box"><button class="x" data-close="pinOv">×</button>
   <h2>دخول الموظفين</h2><p>لوحة المشتريات والكاشير — أدخل الرقم السري</p>
@@ -1426,7 +1428,7 @@ addEventListener("keydown",e=>{if($("adm").classList.contains("on")||$("pinOv").
   sb+=ch;st=n;clearTimeout(sT);sT=setTimeout(()=>{if(sb.length>=6)scanDone();else{sb="";sgap=[]}},140)},true);
 function findCode(raw){const c=String(raw).trim(),lc=c.toLowerCase();if(!c)return null;
   const eq=v=>v!=null&&String(v).trim().toLowerCase()===lc;
-  let p=P.find(x=>eq(x.barcode)||eq(x.id)||eq(x.crystal_code)||eq(x.salla_id));if(p)return p;
+  let p=P.find(x=>eq(x.barcode)||eq(x.id)||eq(x.crystal_code)||eq(x.salla_id));if(p)return p;p=P.find(x=>{const V=x.colors&&x.colors.s;return Array.isArray(V)&&V.some(s=>eq(s.b))});if(p)return p;
   const m=c.match(/\/p(\d{5,})/i)||c.match(/[?&](?:id|product|p)=([\w-]+)/i);if(m){p=P.find(x=>eq2(x,m[1]));if(p)return p}
   const nums=c.match(/\d{6,}/g)||[];for(const d of nums.reverse()){p=P.find(x=>eq2(x,d));if(p)return p}
   return null}
@@ -1434,15 +1436,24 @@ const eq2=(x,v)=>[x.id,x.salla_id,x.barcode,x.crystal_code].some(k=>k!=null&&Str
 function onScan(code){if(/^BSM-STAFF/i.test(code)){openPin();return}if(isClosed())return;
   const p=findCode(code);$("attract").classList.add("hide");["pdOv","bnOv","helpOv","stillOv"].forEach(i=>$(i).classList.remove("on"));wake();
   if(!p){toast("ما لقينا هذا المنتج في الشاشة — اسأل الموظف 🙏");return}
-  if(view==="home")showList(p.category||"all");openPd(p.id);toast("✔ تم التعرف على المنتج")}
+  if(view==="home")showList(p.category||"all");openPd(p.id);
+  try{const c=String(code).trim(),V=VO(p),sk=V&&V.s.find(x=>x.b===c);if(sk){pdVar=sk.v.slice();const box=$("pvBox");if(box)box.outerHTML=varRow(p)}}catch(e){}
+  toast("✔ تم التعرف على المنتج")}
 
 /* المسح بكاميرا الجهاز (إذا ما فيه قارئ) */
 let camS=null,camT=null;
-async function openCam(){try{wcStop()}catch(e){}if(!("BarcodeDetector" in window)){toast("استخدم القارئ اللي تحت الشاشة ▥");return}
-  $("camOv").classList.add("on");try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});const v=$("camV");v.srcObject=camS;await v.play();
-   const det=new BarcodeDetector();const loop=async()=>{if(!camS)return;try{const r=await det.detect(v);if(r.length){const raw=r[0].rawValue;closeCam();onScan(raw);return}}catch(e){}camT=setTimeout(loop,250)};loop()}
-  catch(e){closeCam();toast("ما قدرنا نفتح الكاميرا — استخدم القارئ ▥")}}
-function closeCam(){clearTimeout(camT);if(camS){camS.getTracks().forEach(t=>t.stop());camS=null}$("camOv").classList.remove("on")}
+let camZ=null;
+async function openCam(){try{wcStop()}catch(e){}$("camOv").classList.add("on");$("camMsg").textContent="جاري تشغيل الكاميرا…";const face=ls.get("ks_camf","user");
+  try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1280},height:{ideal:720}},audio:false})}catch(e){try{camS=await navigator.mediaDevices.getUserMedia({video:true})}catch(e2){closeCam();toast("ما قدرنا نفتح الكاميرا — اسمح للمتصفح باستخدامها");return}}
+  if(!$("camOv").classList.contains("on")){closeCam();return}
+  const v=$("camV");v.srcObject=camS;v.style.transform=face==="user"?"scaleX(-1)":"";try{await v.play()}catch(e){}
+  $("camMsg").textContent="قرّب الباركود أو QR من الكاميرا 📷";let done=false;
+  const hit=raw=>{if(done||!raw)return;done=true;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=1250;o.connect(g);g.connect(a.destination);g.gain.value=.15;o.start();o.stop(a.currentTime+.12)}catch(e){}closeCam();onScan(String(raw).trim())};
+  let det=null;if("BarcodeDetector" in window){try{const sup=await BarcodeDetector.getSupportedFormats();const want=["ean_13","ean_8","code_128","code_39","upc_a","upc_e","qr_code","itf","codabar","data_matrix"].filter(f=>sup.includes(f));if(want.length)det=new BarcodeDetector({formats:want})}catch(e){}}
+  if(det){const loop=async()=>{if(!camS||done)return;try{const r=await det.detect(v);if(r.length)return hit(r[0].rawValue)}catch(e){}camT=setTimeout(loop,180)};loop();return}
+  try{if(!window.ZXingBrowser)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+   const rd=new ZXingBrowser.BrowserMultiFormatReader();camZ=await rd.decodeFromVideoElement(v,(res)=>{if(res)hit(res.getText())})}catch(e){$("camMsg").textContent="الجهاز ما يدعم قراءة الباركود بالكاميرا — اطلب من الموظف"}}
+function closeCam(){clearTimeout(camT);try{camZ&&camZ.stop()}catch(e){}camZ=null;if(camS){camS.getTracks().forEach(t=>t.stop());camS=null}$("camOv").classList.remove("on")}
 
 /* الأحداث */
 document.addEventListener("click",e=>{if(e.target.id==="pdOv"||e.target.id==="helpOv"){e.target.classList.remove("on");return}});
@@ -1506,7 +1517,7 @@ $("homeBtn").onclick=goBack;
 $("topCart").onclick=()=>{renderCart();$("cartOv").classList.add("on")};
 $("subs").addEventListener("click",e=>{const b=e.target.closest("[data-sub]");if(!b)return;sub=b.dataset.sub;renderGrid();$("main").scrollTop=0});
 addEventListener("popstate",()=>{const ov=document.querySelector(".ov.on");if(ov){ov.classList.remove("on")}else if(view==="list")goBack();if(view==="list"||document.querySelector(".ov.on"))try{history.pushState({ks:1},"")}catch(e){}});
-$("camX").onclick=closeCam;
+$("camX").onclick=closeCam;$("camSw").onclick=()=>{ls.set("ks_camf",ls.get("ks_camf","user")==="user"?"environment":"user");closeCam();setTimeout(openCam,150)};$("scanTip").onclick=()=>openCam();$("camTop").onclick=e=>{e.preventDefault();e.stopPropagation();openCam()};
 $("openCart").onclick=$("goBtn").onclick=()=>{renderCart();$("cartOv").classList.add("on")};
 $("restart").onclick=()=>{reset(false);toast("بدأنا من جديد")};
 document.querySelectorAll("[data-start]").forEach(b=>b.onclick=e=>{e.stopPropagation();setLang(b.dataset.start);$("attract").classList.add("hide");goHome();scrollTo(0,0);wake()});$("homeTop").onclick=()=>{goHome()};$("langBtn").onclick=()=>setLang(LANG==="ar"?"en":"ar");
@@ -1680,7 +1691,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797384660";
+const BUILD="1797386158";
 let __act=Date.now();["pointerdown","keydown","input"].forEach(e=>document.addEventListener(e,()=>__act=Date.now(),{passive:true,capture:true}));
 setInterval(async()=>{try{if(location.protocol==="file:")return;const att=!document.getElementById("attract").classList.contains("hide"),idle=Date.now()-__act>20000&&!Object.keys(cart).length&&!$("adm").classList.contains("on");if(!att&&!idle)return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
