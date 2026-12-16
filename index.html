@@ -542,21 +542,16 @@ main{padding-bottom:150px}
 .fxr p{color:var(--mut);font-weight:600;margin:6px 0}.fxr .fxw{color:var(--deep);background:#f1f8fb;border-radius:14px;padding:10px}
 .fxql{font-weight:800!important;color:var(--deep)!important;margin:10px 0 6px!important}.fxq{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}.fxq button{background:#fff;border:2px solid #c5f6fa;border-radius:18px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit}.fxq button b{font-size:17px;color:var(--deep)}.fxq button em{font-style:normal;font-weight:900;font-size:22px;color:#0b7285}.fxq button small{font-weight:700;font-size:14px;background:none!important;width:auto!important;height:auto!important;min-width:0!important;padding:0!important;border-radius:0!important;display:block!important}.fxq small.ok{color:#2b8a3e}.fxq small.no{color:#c77700}.fxq button[aria-pressed=true]{border-color:#0b7285;background:#e3fafc;box-shadow:0 0 0 3px rgba(11,114,133,.18)}.fxgl{font-weight:800;color:#0b7285;margin:-2px 0 6px}
 .p .stk{display:block;font-size:12.5px;font-weight:800;color:#2b8a3e;margin:2px 0 0}.p .stk.low{color:#c92a2a}.pdstk{font-weight:800;color:#2b8a3e;margin:6px 0 2px;font-size:15px}.stp button.mx,.qty button.mx{opacity:.35}
-/* home v2: 5 hero tiles + prominent carousels */
-#tiles.tiles{grid-template-columns:repeat(20,minmax(0,1fr));gap:9px}
-#tiles>*{grid-column:span 5}
-#tiles>.t5{grid-column:span 4}
+/* home v3: كل الفئات بنفس المقاس — 3 بالصف */
+#tiles.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#tiles>*{grid-column:auto}
 #tiles>.shw,#tiles>.tile.hot,#tiles>.qa{grid-column:1/-1}
-#tiles .tile.ph2 .lb{padding:6px 8px 7px}
-#tiles .tile.ph2 .lb b{font-size:calc(13px*var(--fs));padding-left:12px}
-#tiles .tile.ph2 .lb small{font-size:calc(10.5px*var(--fs))}
-#tiles .tile.ph2 .lb::after{left:5px;font-size:18px}
-#tiles .tile .ic{width:46px;height:46px;border-radius:14px}#tiles .tile .ic svg{width:26px;height:26px}
-#tiles>.t5 .lb b{font-size:calc(12.5px*var(--fs))}#tiles>.t5 .lb small{display:none}
-#tiles>.t5 .pic,#tiles>.t5 .col{aspect-ratio:1/.9}
-#tiles>.t5 .pic .ic{font-size:34px!important}
-#tiles>.shw .sp{min-height:315px;border-width:2.5px}
-#tiles>.shw .sp .si{height:165px}
+#tiles .tile.ph2 .pic,#tiles .tile.ph2 .col{aspect-ratio:1/.66;height:auto;overflow:hidden}#tiles .tile.ph2 .col{grid-template-rows:1fr 1fr}#tiles .tile .col span{min-height:0;min-width:0;padding:5%}#tiles .tile .col img{min-height:0}
+#tiles .tile.ph2 .lb{padding:7px 10px 8px}
+#tiles .tile.ph2 .lb b{font-size:calc(14.5px*var(--fs))}
+#tiles .tile.ph2 .lb small{font-size:calc(11.5px*var(--fs))}
+#tiles>.shw .sp{min-height:0;height:255px;border-width:2.5px}
+#tiles>.shw .sp .si{height:130px}
 #tiles>.tile.hot{padding:12px 16px}
 .fxb{display:flex;gap:10px;margin-top:12px}.fxb button{flex:1;padding:14px;border-radius:16px;border:0;font-weight:800;font-size:15px;background:#0b7285;color:#fff}.fxb .rs{background:#eef3f6;color:var(--deep)}
 #pdOv{align-items:flex-start;padding-top:86px}#pdOv .pd{max-height:calc(100vh - 110px);max-height:calc(var(--zh,100dvh) - 110px);margin:0 auto;padding-bottom:28px}
@@ -1184,7 +1179,7 @@ ${tripList().length>=3?`<button class="tile ph2" data-c="__trip" style="--ic:#b5
    :`<button class="tile" data-c="${esc(c)}" style="${catCol(c)}"><span class="ic">${catIc(c)}</span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`}).join("")+
   `<div class="qa"><button data-act="scan"><span class="i">${I.scan}</span>امسح الكود</button><button data-act="help"><span class="i">${I.help}</span>كيف أطلب؟</button><button data-act="big"><span class="i">${I.text}</span><span id="bigL">تكبير الخط</span></button><button data-c="offers"><span class="i">${I.offers}</span>العروض</button></div>`;ordTiles()}
 function ordTiles(){const T=$("tiles");if(!T)return;const S=window.__shwN||(window.__shwN=$("shw"));const q=k=>T.querySelector(`:scope>[data-c="${CSS.escape(k)}"]`);
- const hero=["all",PHC,"باقات التوفير","__fix","__cases"].map(q).filter(Boolean),next=["__grip","شواحن وكيابل","سماعات","إكسسوارات"].map(q).filter(Boolean),off=q("offers");
+ const hero=["__cases","__grip","__pc","__fix","all",PHC].map(q).filter(Boolean),next=["شواحن وكيابل","سماعات","باقات التوفير","إكسسوارات"].map(q).filter(Boolean),off=q("offers");
  T.querySelectorAll(":scope>.t5").forEach(e=>e.classList.remove("t5"));
  let ref=T.firstChild;hero.forEach(el=>{el.classList.add("t5");T.insertBefore(el,ref);ref=el.nextSibling});
  if(S){T.insertBefore(S,ref);ref=S.nextSibling}if(off){T.insertBefore(off,ref);ref=off.nextSibling}
@@ -1725,7 +1720,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797460771";
+const BUILD="1797462686";
 let __act=Date.now();["pointerdown","keydown","input"].forEach(e=>document.addEventListener(e,()=>__act=Date.now(),{passive:true,capture:true}));
 setInterval(async()=>{try{if(location.protocol==="file:")return;const att=!document.getElementById("attract").classList.contains("hide"),idle=Date.now()-__act>20000&&!Object.keys(cart).length&&!$("adm").classList.contains("on");if(!att&&!idle)return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
