@@ -1693,7 +1693,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797388458";
+const BUILD="1797388881";
 let __act=Date.now();["pointerdown","keydown","input"].forEach(e=>document.addEventListener(e,()=>__act=Date.now(),{passive:true,capture:true}));
 setInterval(async()=>{try{if(location.protocol==="file:")return;const att=!document.getElementById("attract").classList.contains("hide"),idle=Date.now()-__act>20000&&!Object.keys(cart).length&&!$("adm").classList.contains("on");if(!att&&!idle)return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
@@ -1732,6 +1732,7 @@ async function wcStart(){if(wStream||!WC().on||!LIVE||!navigator.mediaDevices||/
 let bgN=0,bgS=null,bgDet=null,bgZ=null,bgBusy=false,bgLast={c:"",t:0},bgTried=false;const bgCv=document.createElement("canvas"),bgCx=bgCv.getContext("2d",{willReadFrequently:true});
 async function bgInit(){if(bgTried)return;bgTried=true;
  if("BarcodeDetector" in window){try{const sup=await BarcodeDetector.getSupportedFormats();const f=["ean_13","ean_8","code_128","code_39","upc_a","upc_e","qr_code","itf","codabar"].filter(x=>sup.includes(x));if(f.length){bgDet=new BarcodeDetector({formats:f});return}}catch(e){}}
+ try{const m=await import("https://cdn.jsdelivr.net/npm/barcode-detector@2.3.1/dist/es/pure.js");bgDet=new m.BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code"]});return}catch(e){}
  try{if(!window.ZXingBrowser)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});const F=ZXingBrowser.BarcodeFormat;bgZ=new ZXingBrowser.BrowserMultiFormatReader(new Map([[2,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE]],[3,true]]))}catch(e){}}
 function bgWant(){return LIVE_SCAN()&&$("attract").classList.contains("hide")&&!$("camOv").classList.contains("on")&&!$("adm").classList.contains("on")&&!document.hidden&&innerHeight>=innerWidth}
 function LIVE_SCAN(){return PUB.autoScan!==false&&!!navigator.mediaDevices&&!/cashier/.test(location.hash)}
@@ -1747,7 +1748,7 @@ async function bgTick(){if(bgBusy)return;
   raw=String(raw||"").trim();
   if(raw){const n=Date.now();const fp=findCode(raw);if((raw===bgLast.c&&n-bgLast.t<4000)||(fp&&$("pdOv").classList.contains("on")&&fp.id===pdId)){bgLast={c:raw,t:n}}else{bgLast={c:raw,t:n};try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=1250;o.connect(g);g.connect(a.destination);g.gain.value=.15;o.start();o.stop(a.currentTime+.12)}catch(e){}onScan(raw)}}}catch(e){}
  bgBusy=false}
-setInterval(bgTick,120);document.addEventListener("visibilitychange",()=>{if(document.hidden)bgStop()});
+setInterval(bgTick,90);setTimeout(()=>{bgInit().then(()=>{try{if(bgDet){const c=document.createElement("canvas");c.width=c.height=64;bgDet.detect(c).catch(()=>{})}}catch(e){}})},1500);document.addEventListener("visibilitychange",()=>{if(document.hidden)bgStop()});
 function wcStop(){clearInterval(wTimer);wTimer=null;if(wStream){wStream.getTracks().forEach(t=>t.stop());wStream=null}wPrev=null;wHits=0}
 const wCv=document.createElement("canvas");wCv.width=64;wCv.height=48;const wCx=wCv.getContext("2d",{willReadFrequently:true});
 async function wcTick(){if(wBusy)return;const v=$("wcam");if(!attractOn()||!v.videoWidth)return;if(Date.now()-wLast<WC().cooldown*1000)return;wBusy=true;
