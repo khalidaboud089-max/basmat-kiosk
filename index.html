@@ -728,17 +728,23 @@ async function rpc(fn,args,ms=15000){const c=new AbortController();const t=setTi
 
 /* ================= البيانات ================= */
 let P=[],B=[],A=[],O=[],PUB={},COUP=[];
+async function ldFetch(){return Promise.all([
+      rest("ks_products?select=id,barcode,name,category,brand,price,old_price,qty,image_url,images,colors,featured,sort,salla_id,crystal_code,no_discount,no_gift,max_qty,updated_at,i18n&active=eq.true&order=sort.asc,name.asc&limit=3000",30000),
+      rest("ks_bundles?select=*&active=eq.true"),rest("ks_ads?select=*&active=eq.true&order=sort.asc"),
+      rest("ks_offers?select=*&active=eq.true&order=sort.asc").catch(()=>[]),rest("ks_settings?select=value&key=eq.public")])}
+const LIVESITE=location.protocol==="https:";
 async function load(){
   try{
-    const [p,b,a,o,s]=await Promise.all([
-      rest("ks_products?select=id,barcode,name,category,brand,price,old_price,qty,image_url,images,colors,featured,sort,salla_id,crystal_code,no_discount,no_gift,max_qty,updated_at,i18n&active=eq.true&order=sort.asc,name.asc&limit=3000"),
-      rest("ks_bundles?select=*&active=eq.true"),rest("ks_ads?select=*&active=eq.true&order=sort.asc"),
-      rest("ks_offers?select=*&active=eq.true&order=sort.asc").catch(()=>[]),rest("ks_settings?select=value&key=eq.public")]);
-    P=p.map(x=>({...x,price:+x.price}));try{P.forEach(x=>{if(x.i18n&&x.name)for(const l in x.i18n){if(!I18N[l])continue;const v=x.i18n[l];if(typeof v==="string")I18N[l][x.name.trim()]=v;else if(v&&typeof v==="object"){if(v.n)I18N[l][x.name.trim()]=v.n;if(v.w)(v.w||[]).forEach(([a,b])=>I18N[l][a]=b)}}});if(LANG!=="ar")i18Node(document.body)}catch(e){}B=b;A=a;O=o||[];PUB=(s[0]&&s[0].value)||{};LIVE=true;rpc("ks_top_products",{p_days:60}).then(t=>{TOPN=t||[];renderTop();shwStart()}).catch(()=>{});
+    let p,b,a,o,s,err;
+    for(let i=0;i<3;i++){try{[p,b,a,o,s]=await ldFetch();err=null;break}catch(e){err=e;await new Promise(r=>setTimeout(r,1500*(i+1)))}}
+    if(err){const c=LIVESITE&&ls.get("ks_live_cache",null);if(!c)throw err;[p,b,a,o,s]=c;clearTimeout(load.rt);load.rt=setTimeout(load,30000)}
+    else if(LIVESITE){try{localStorage.removeItem("ks_demo_db");localStorage.setItem("ks_live_cache",JSON.stringify([p,b,a,o,s]))}catch(e){}}
+    P=p.map(x=>({...x,price:+x.price}));try{P.forEach(x=>{if(x.i18n&&x.name)for(const l in x.i18n){if(!I18N[l])continue;const v=x.i18n[l];if(typeof v==="string")I18N[l][x.name.trim()]=v;else if(v&&typeof v==="object"){if(v.n)I18N[l][x.name.trim()]=v.n;if(v.w)(v.w||[]).forEach(([a,b])=>I18N[l][a]=b)}}});if(LANG!=="ar")i18Node(document.body)}catch(e){}B=b;A=a;O=o||[];PUB=(s[0]&&s[0].value)||{};P.forEach(x=>{if(isDash(x))x.category=""});LIVE=true;rpc("ks_top_products",{p_days:60}).then(t=>{TOPN=t||[];renderTop();shwStart()}).catch(()=>{});
   }catch(e){
     const d=demoDB();P=d.products.filter(x=>x.active!==false);B=d.bundles.filter(x=>x.active);A=d.ads.filter(x=>x.active);O=d.offers.filter(x=>x.active);PUB=d.settings.public;COUP=d.settings.coupons||[];LIVE=false;
+    if(LIVESITE){clearTimeout(load.rt);load.rt=setTimeout(load,20000)}
   }
-  $("demoTag").classList.toggle("hide",LIVE);try{hoursTick()}catch(e){}
+  $("demoTag").classList.toggle("hide",LIVE||LIVESITE);try{hoursTick()}catch(e){}
   const today=new Date().toISOString().slice(0,10);
   A=A.filter(x=>(!x.starts_at||x.starts_at<=today)&&(!x.ends_at||x.ends_at>=today));
   if(PUB.color)document.documentElement.style.setProperty("--brand",PUB.color);if($("ssPill"))$("ssPill").textContent=PUB.pill||"خدمة ذاتية";
@@ -789,7 +795,7 @@ const SUBR={
  "سماعات":[["مكبرات صوت","مكبر|محمولة|boombox|xtreme|track"],["سماعات رأس","سماعة رأس"],["سلكية","سلكية|سلك|earpods|وصلة"],["لاسلكية","لاسلكي|بلوتوث|ايربودز|بدز|كليب|magpulse"]],
  "جوالات وتابلت":[["تابلت","تابلت|لوحي|باد"],["آيفون","ايفون|iphone"],["سامسونج","سامسونج|samsung|جالكسي"],["هونر","هونر|honor"],["شاومي","شاومي|ريدمي|xiaomi"],["أخرى","."]],
  "كمبيوتر وجيمنج":[["تجميعات جاهزة","تجميعة"],["كروت شاشة","كرت شاشة|rtx|geforce"],["معالجات","معالج|ryzen|core"],["لوحات أم","لوحة أم|مذربورد|motherboard(?! cable)"],["كيسات","كيس|case"],["مبردات","مبرد|cool|fan|مروح"],["باور سبلاي","باور سبلاي|مزود طاقة|psu|\\d+w"],["شاشات","شاشة|monitor"],["تخزين","ssd|تخزين|هارد|nvme"],["كراسي وطاولات","كرسي|طاولة|حامل شاشت|chair|desk"],["إكسسوارات","."]],
- "المنزل الذكي":[["مكانس","مكنسة"],["راوترات وشبكة","راوتر|شبكة|ميش|mesh"],["داش كام","داش كام|obd"],["عناية شخصية","حلاقة|مجفف|مكواة|وبر|تشذيب"],["المطبخ","قلاية|غلاية"],["أخرى","."]],
+ "المنزل الذكي":[["مكانس","مكنسة"],["راوترات وشبكة","راوتر|شبكة|ميش|mesh"],["عناية شخصية","حلاقة|مجفف|مكواة|وبر|تشذيب"],["المطبخ","قلاية|غلاية"],["أخرى","."]],
  "الساعات":[["ساعات أطفال","أطفال|اطفال|kids"],["أساور رياضية","سوار|band"],["ساعات رياضية","رياضي|تانك|الترا|ultra|gps|جي اس|forge"],["ساعات ذكية","ذكية|smart|amoled|أموليد"],["ساعات أخرى","."]],"بلايستيشن والأشرطة":[["أجهزة بلايستيشن","بلايستيشن 5 سليم|بلايستيشن 5 برو|ps5 pro"],["أيادي التحكم","dualsense|يد تحكم"],["الأشرطة","لعبة|شريط"]],"ألعاب":[["سكوشي","سكوشي"],["ألعاب إلكترونية","جهاز ألعاب|درون|usb"],["ألعاب أخرى","."]]};
 const SUBX={};for(const c in SUBR)SUBX[c]=SUBR[c].map(([n,r])=>[n,new RegExp(r,"i")]);
 function subOf(p){const R=SUBX[p.category];if(!R)return"";const s=(p.name||"")+" "+(p.brand||"");for(const [n,r] of R)if(r.test(s))return n;return""}
@@ -1125,14 +1131,15 @@ function shwStart(){const box=$("shw");if(!box)return;SHW=shwLists();SHW.k=[-1,-
  box.innerHTML=`<article class="sp" data-open=""></article><article class="sp" data-open=""></article>`;shwSlide(0);shwSlide(1);clearInterval(shwT);let t=0;
  shwT=setInterval(()=>{if(view!=="home"||!$("attract").classList.contains("hide"))return;const i=t%2;t++;if(SHW.hold&&SHW.hold[i]>Date.now())return;shwSlide(i)},3000)}
 /* ===== حلول السيارة ===== */
-const CARG=[["📱 حوامل الجوال للسيارة"],["🔌 شواحن السيارة والكار بلاي"],["🚗 إكسسوارات السيارة"],["✨ منتجات يوفو"]];
+const CARG=[["📱 حوامل الجوال للسيارة"],["🔌 شواحن السيارة والكار بلاي"],["📹 داش كام"],["🚗 إكسسوارات السيارة"],["✨ منتجات يوفو"]];
+const isDash=p=>/داش ?كام|dash ?cam/i.test(p.name||"")||(/obd/i.test(p.name||"")&&/داش/.test(p.name||""));
 const isYoufo=p=>/youfo/i.test(p.brand||"")||/^(يوفو|youfo)\b/i.test(p.name||"");
-function carOf(p){const n=p.name||"";if(/كمبيوتر|ألعاب|بلايستيشن/.test(p.category||"")&&!isYoufo(p))return -1;
+function carOf(p){const n=p.name||"";if(/كمبيوتر|ألعاب|بلايستيشن/.test(p.category||"")&&!isYoufo(p))return -1;if(isDash(p))return 2;
  if(/حامل.*(سيار|مكيف|طبلون|الزجاج|للزجاج|مرآة)|(سيار|مكيف|طبلون).*حامل/.test(n))return 0;
  if(/شاحن سيارة|شاحن.*سيارة|بكج السيارة|كار ?بلاي|car ?play/i.test(n))return 1;
- if(/فواح|معطر|مضخة نفخ|إطار|اطارات|سيارة|سيارات|لوحة معدنية مغناطيسية|مغناطيس لاصق|غراء|فلكوب/i.test(n))return 2;
- return isYoufo(p)?3:-1}
-function carList(){return P.filter(p=>carOf(p)>=0&&!(p.qty!=null&&p.qty<=0)).sort((a,b)=>carOf(a)-carOf(b)||(isYoufo(b)-isYoufo(a))||(+b.featured||0)-(+a.featured||0))}
+ if(/فواح|معطر|مضخة نفخ|إطار|اطارات|سيارة|سيارات|لوحة معدنية مغناطيسية|مغناطيس لاصق|غراء|فلكوب/i.test(n))return 3;
+ return isYoufo(p)?4:-1}
+function carList(){return P.filter(p=>carOf(p)>=0&&!(p.qty!=null&&p.qty<=0)).sort((a,b)=>carOf(a)-carOf(b)||(/obd|وصلة/i.test(a.name)-/obd|وصلة/i.test(b.name))||(isYoufo(b)-isYoufo(a))||(+b.featured||0)-(+a.featured||0))}
 function renderCar(){const L=carList().filter(p=>!brandF||brN(p)===brandF);return `<div class="trh car"><b>🚗 حلول السيارة</b><span>حوامل ثابتة، شحن سريع، وكل اللي يريّحك وأنت تسوق</span></div>`+CARG.map((g,i)=>{const x=L.filter(p=>carOf(p)===i);return x.length?`<h4 class="trs car">${g[0]} <small>${ar(x.length)}</small></h4>${x.map(card).join("")}`:""}).join("")}
 /* ===== طلعات وكشتات ===== */
 const TRIP_X=/العاب|ألعاب|gaming|قيمنق|argb|rgb|سيلفي|ماجسيف|ماج سيف|مبرد|كيبل تمديد|كيس /i;
@@ -1567,7 +1574,7 @@ let tab="orders",AD={},pq="",ppage=0,oFilter="new",ordT;
 async function openAdm(){$("adm").classList.add("on");document.body.classList.add("adm-on");try{fitTab()}catch(e){};$("demoTag").classList.add("hide");$("admMode").textContent=LIVE?"● متصل بقاعدة البيانات":"● وضع التجربة (يحفظ على هذا الجهاز)";await admLoad();renderAdm();apStart()}
 async function admLoad(){try{const [p,b,a,o,s]=await Promise.all(["ks_products","ks_bundles","ks_ads","ks_offers"].map(t=>api.list(t)).concat([api.sget()]));AD={p,b,a,o,s}}catch(e){toast("تعذر تحميل البيانات: "+e.message)}}
 $("admTabs").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;tab=t.dataset.t;pq="";ppage=0;document.querySelectorAll("#admTabs button").forEach(b=>b.setAttribute("aria-pressed",b===t));renderAdm()});
-$("admKiosk").onclick=async()=>{$("adm").classList.remove("on");document.body.classList.remove("adm-on");fitTab();setTimeout(hoursTick,50);$("demoTag").classList.toggle("hide",LIVE);clearInterval(ordT);await load();wake()};
+$("admKiosk").onclick=async()=>{$("adm").classList.remove("on");document.body.classList.remove("adm-on");fitTab();setTimeout(hoursTick,50);$("demoTag").classList.toggle("hide",LIVE||LIVESITE);clearInterval(ordT);await load();wake()};
 $("admOut").onclick=()=>{PIN=null;clearInterval(apT);$("adm").classList.remove("on");document.body.classList.remove("adm-on");fitTab();clearInterval(ordT);load()};
 const pName=id=>{const p=(AD.p||[]).find(x=>x.id===id);return p?p.name:"(غير موجود) "+id};
 const pOpts=sel=>(AD.p||[]).filter(p=>p.active!==false).map(p=>`<option value="${esc(p.id)}"${p.id===sel?" selected":""}>${esc(p.name.slice(0,70))} — ${ar(p.price)}</option>`).join("");
@@ -1697,7 +1704,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797446630";
+const BUILD="1797451820";
 let __act=Date.now();["pointerdown","keydown","input"].forEach(e=>document.addEventListener(e,()=>__act=Date.now(),{passive:true,capture:true}));
 setInterval(async()=>{try{if(location.protocol==="file:")return;const att=!document.getElementById("attract").classList.contains("hide"),idle=Date.now()-__act>20000&&!Object.keys(cart).length&&!$("adm").classList.contains("on");if(!att&&!idle)return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
