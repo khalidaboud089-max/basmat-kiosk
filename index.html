@@ -549,7 +549,7 @@ main{padding-bottom:150px}
 #tiles .tile.ph2 .pic,#tiles .tile.ph2 .col{aspect-ratio:1/.66;height:auto;overflow:hidden}#tiles .tile.ph2 .col{grid-template-rows:1fr 1fr}#tiles .tile .col span{min-height:0;min-width:0;padding:5%}#tiles .tile .col img{min-height:0}
 #tiles .tile.ph2 .lb{padding:7px 10px 8px}
 #tiles .tile.ph2 .lb b{font-size:calc(14.5px*var(--fs))}
-#tiles .tile.ph2 .lb small{font-size:calc(11.5px*var(--fs))}
+#tiles .tile.ph2 .lb small{font-size:calc(11.5px*var(--fs));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tiles .tile.ph2 .lb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tiles .tile.ph2 .lb{min-width:0}
 #tiles>.shw .sp{min-height:0;height:255px;border-width:2.5px}
 #tiles>.shw .sp .si{height:130px}
 #tiles>.tile.hot{padding:12px 16px}
@@ -1720,7 +1720,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797462686";
+const BUILD="1797462797";
 let __act=Date.now();["pointerdown","keydown","input"].forEach(e=>document.addEventListener(e,()=>__act=Date.now(),{passive:true,capture:true}));
 setInterval(async()=>{try{if(location.protocol==="file:")return;const att=!document.getElementById("attract").classList.contains("hide"),idle=Date.now()-__act>20000&&!Object.keys(cart).length&&!$("adm").classList.contains("on");if(!att&&!idle)return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
