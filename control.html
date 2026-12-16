@@ -173,7 +173,7 @@ async function go(p,force){PAGE=p;renderNav();const n=NAV.find(x=>x[0]===p);$("t
 async function start(){
   if(!ME){try{ME=await ctl("me")}catch(e){logout(true);return}}
   $("loginV").classList.add("hide");$("appV").classList.remove("hide");$("uname").textContent=ME.name;$("av").textContent=(ME.name||"م").trim()[0];
-  go(location.hash.slice(1)||"dash");simPollStart()}
+  go(location.hash.slice(1)||"dash");simPollStart();apStart()}
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&h!==PAGE&&ME)go(h)});
 
 /* ===== loaders ===== */
@@ -199,6 +199,33 @@ VIEWS.dash=async()=>{const st=await ctl("stats");const t=st.today||{};const now=
    <div class="kpi"><i style="background:#fbe7e4">⛔</i><div><b>${n2(st.products?.out)}</b><span>نفدت كميته</span></div></div>
    <div class="kpi"><i style="background:#fbe9ef">🔻</i><div><b>${n2(t.disc)} ر.س</b><span>خصومات اليوم</span></div></div></div>`};
 
+
+/* ===== طباعة تذكرة الطلب عند الكاشير ===== */
+const apOn=()=>!!localStorage.getItem("ks_autoprint");let apT=null;
+function apStart(){clearInterval(apT);if(!apOn()||!can("orders"))return;apTick();apT=setInterval(apTick,8000)}
+function apDone(){try{return JSON.parse(localStorage.getItem("ks_ap_done")||"[]")}catch(e){return[]}}
+async function apTick(){if(apTick.busy)return;apTick.busy=true;try{const L=await ctl("orders",{days:1});const since=localStorage.getItem("ks_ap_since")||"";let done=apDone();
+  const nw=(L||[]).filter(o=>(o.status||"new")==="new"&&o.pay_method!=="card"&&o.created_at>=since&&!done.includes(o.order_no)).sort((a,b)=>a.created_at<b.created_at?-1:1);
+  for(const o of nw){done.push(o.order_no);localStorage.setItem("ks_ap_done",JSON.stringify(done.slice(-300)));await printTicket(o);try{new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=").play()}catch(e){}toast("🖨️ طلب جديد "+o.order_no+" انطبع",4000)}
+  if(nw.length&&location.hash==="#orders")go("orders")}catch(e){}apTick.busy=false}
+function printTicket(o){return new Promise(res=>{const it=(o.items||[]);const prod=it.filter(i=>i.id),disc=it.filter(i=>!i.id);
+  const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));const n=v=>(+v||0).toFixed(2).replace(/\.00$/,"");
+  const bc=v=>String(v||"").replace(/[^\x20-\x7e]/g,"");
+  const html=`<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>@page{size:80mm auto;margin:3mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;width:74mm;margin:0;color:#000;font-size:12px}h1{font-size:15px;text-align:center;margin:0 0 2px}.c{text-align:center}.no{font-size:26px;font-weight:900;text-align:center;letter-spacing:1px;margin:2px 0}.box{border:2px solid #000;padding:3px;text-align:center;font-weight:700;margin:4px 0;font-size:13px}hr{border:0;border-top:1px dashed #000;margin:5px 0}.it{padding:4px 0;border-bottom:1px dashed #999}.it b{font-size:13px;display:block}.row{display:flex;justify-content:space-between;gap:6px}.q{font-size:16px;font-weight:900}svg{display:block;margin:2px auto;max-width:100%}.tot{font-size:17px;font-weight:900}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"><\/script></head><body>
+<h1>بصمة الاهتمام للاتصالات</h1><div class="c">طلب من جهاز الخدمة الذاتية${o.branch?" — "+e(o.branch):""}</div>
+<div class="box">${o.pay_method==="card"?"💳 دفع بالشبكة":"🧾 الدفع عند الكاشير"} — جهّز الطلب</div>
+<div class="no">${e(o.order_no)}</div><svg class="b" data-v="${e(bc(o.order_no))}" data-h="45"></svg>
+<div class="row"><span>${e(o.customer_name||"")}</span><span dir="ltr">${e(o.phone||"")}</span></div><div class="c">${new Date(o.created_at).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}</div><hr>
+${prod.map(i=>`<div class="it"><b>${e(i.name)}</b><div class="row"><span class="q">× ${e(i.qty)}</span><span>${n(i.price)} ر.س — ${n(i.line)}</span></div>${bc(i.barcode||i.id)?`<svg class="b" data-v="${e(bc(i.barcode||i.id))}" data-h="32"></svg>`:""}</div>`).join("")}
+${disc.length?`<hr>${disc.map(i=>`<div class="row"><span>${e(i.name)}</span><span>${n(i.line)}</span></div>`).join("")}`:""}<hr>
+<div class="row"><span>المجموع</span><span>${n(o.subtotal)}</span></div>${+o.discount?`<div class="row"><span>الخصم</span><span>-${n(o.discount)}</span></div>`:""}
+<div class="row tot"><span>الإجمالي</span><span>${n(o.total)} ر.س</span></div><div class="c" style="margin-top:6px">عدد القطع: ${prod.reduce((s,i)=>s+(+i.qty||0),0)}</div>
+<script>function go(){try{document.querySelectorAll("svg.b").forEach(s=>{try{JsBarcode(s,s.dataset.v,{format:"CODE128",height:+s.dataset.h,width:1.6,margin:0,displayValue:true,fontSize:11})}catch(x){s.remove()}})}catch(x){}setTimeout(()=>{window.print()},250)}if(window.JsBarcode)go();else{let t=0;const iv=setInterval(()=>{if(window.JsBarcode||++t>30){clearInterval(iv);go()}},100)}<\/script></body></html>`;
+  const f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0;left:-9999px";document.body.appendChild(f);
+  f.contentWindow.addEventListener?.("afterprint",()=>{});const fin=()=>{setTimeout(()=>{f.remove();res()},1500)};
+  f.onload=()=>{try{f.contentWindow.onafterprint=fin}catch(x){}setTimeout(fin,60000)};f.srcdoc=html})}
+window.__printTicket=printTicket;
 /* orders */
 let oDays=1,oFil="",oQ="";
 VIEWS.orders=async()=>{ORD=await ctl("orders",{days:oDays});drawOrders()};
@@ -207,14 +234,16 @@ function drawOrders(){const L=ORD.filter(o=>(!oFil||(o.status||"new")===oFil)&&(
   const st={new:["جديد","y"],paid:["مدفوع","g"],cancelled:["ملغي","r"]};
   $("page").innerHTML=`<div class="card"><div class="bar"><select id="oD">${[[1,"اليوم"],[7,"7 أيام"],[30,"30 يوم"],[90,"90 يوم"]].map(d=>`<option value="${d[0]}" ${oDays==d[0]?"selected":""}>${d[1]}</option>`).join("")}</select>
    <select id="oF"><option value="">كل الحالات</option><option value="new" ${oFil==="new"?"selected":""}>جديد</option><option value="paid" ${oFil==="paid"?"selected":""}>مدفوع</option><option value="cancelled" ${oFil==="cancelled"?"selected":""}>ملغي</option></select>
-   <input id="oQ" class="grow" placeholder="بحث برقم الطلب أو الجوال أو الاسم" value="${esc(oQ)}"><span class="tag">${L.length} طلب · ${n2(sum)} ر.س</span><button class="btn gh sm" id="oCsv">⬇ تصدير Excel</button></div>
+   <input id="oQ" class="grow" placeholder="بحث برقم الطلب أو الجوال أو الاسم" value="${esc(oQ)}"><span class="tag">${L.length} طلب · ${n2(sum)} ر.س</span><button class="btn gh sm" id="oCsv">⬇ تصدير Excel</button><button class="btn sm ${apOn()?"gr":"gh"}" id="oAP" title="يطبع طلبات الكاشير الجديدة تلقائياً على طابعة هذا الجهاز">🖨️ الطباعة التلقائية: ${apOn()?"شغّالة":"متوقفة"}</button></div>
    <div class="tw"><table><thead><tr><th>رقم الطلب</th><th>الوقت</th><th>العميل</th><th>المنتجات</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th></th></tr></thead><tbody>
    ${L.map(o=>{const s=st[o.status||"new"]||["?",""];const its=(o.items||[]).filter(i=>i.id).map(i=>`${esc(i.name)} ×${i.qty}`).join("<br>");
      return `<tr><td><b>${esc(o.order_no)}</b><br><small style="color:var(--mut)">${esc(o.branch||o.kiosk||"")}</small></td><td>${new Date(o.created_at).toLocaleString("en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td>
       <td>${o.customer_name?`<b>${esc(o.customer_name)}</b><br>`:""}<span dir="ltr">${esc(o.phone)}</span></td><td style="font-size:13px;max-width:320px">${its}</td><td><b>${n2(o.total)}</b>${+o.discount?`<br><small style="color:var(--red)">خصم ${n2(o.discount)}</small>`:""}</td>
       <td>${o.pay_method==="card"?"شبكة":"كاشير"}</td><td><span class="tag ${s[1]}">${s[0]}</span></td>
-      <td style="white-space:nowrap">${can("orders")&&(o.status||"new")==="new"?`<button class="btn gr sm" data-os="paid" data-no="${esc(o.order_no)}">تم الدفع</button> <button class="btn gh sm" data-os="cancelled" data-no="${esc(o.order_no)}">إلغاء</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="8" class="empty">لا توجد طلبات</td></tr>`}</tbody></table></div></div>`;
+      <td style="white-space:nowrap"><button class="btn gh sm" data-prt="${esc(o.order_no)}" title="طباعة">🖨️</button> ${can("orders")&&(o.status||"new")==="new"?`<button class="btn gr sm" data-os="paid" data-no="${esc(o.order_no)}">تم الدفع</button> <button class="btn gh sm" data-os="cancelled" data-no="${esc(o.order_no)}">إلغاء</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="8" class="empty">لا توجد طلبات</td></tr>`}</tbody></table></div></div>`;
   $("oD").onchange=e=>{oDays=+e.target.value;go("orders")};$("oF").onchange=e=>{oFil=e.target.value;drawOrders()};$("oQ").oninput=e=>{oQ=e.target.value.trim();clearTimeout(drawOrders.t);drawOrders.t=setTimeout(()=>{drawOrders();$("oQ").focus();$("oQ").setSelectionRange(99,99)},300)};
+  $("oAP").onclick=()=>{const on=!apOn();localStorage.setItem("ks_autoprint",on?"1":"");if(on){localStorage.setItem("ks_ap_since",new Date().toISOString());toast("✔ الطباعة التلقائية شغّالة — أي طلب كاشير جديد ينطبع هنا")}apStart();drawOrders()};
+  $("page").querySelectorAll("[data-prt]").forEach(b=>b.onclick=()=>{const o=ORD.find(x=>x.order_no===b.dataset.prt);if(o)printTicket(o)});
   $("oCsv").onclick=()=>{const rows=[["رقم الطلب","التاريخ","الاسم","الجوال","المنتجات","المجموع","الخصم","الإجمالي","الدفع","الحالة"],...L.map(o=>[o.order_no,new Date(o.created_at).toLocaleString("en-GB"),o.customer_name||"",o.phone,(o.items||[]).filter(i=>i.id).map(i=>i.name+" x"+i.qty).join(" | "),o.subtotal,o.discount,o.total,o.pay_method,o.status||"new"])];
     const csv="﻿"+rows.map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`kiosk-orders-${oDays}d.csv`;a.click()};
   $("page").querySelectorAll("[data-os]").forEach(b=>b.onclick=async()=>{if(b.dataset.os==="cancelled"&&!confirm("إلغاء الطلب "+b.dataset.no+"؟"))return;await ctl("order_status",{order_no:b.dataset.no,status:b.dataset.os});toast("✔ تم");go("orders")})}
