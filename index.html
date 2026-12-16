@@ -1362,6 +1362,7 @@ async function place(pay){payM=pay;$("payOv").classList.remove("on");$("done").i
   const items=Object.entries(cart).map(([id,qty])=>VAR[id]?{id,qty,note:VAR[id],bc:VBC[id]||""}:{id,qty});let res;
   try{
     if(LIVE){res=await rpc("ks_place_order",{p_items:items,p_phone:phone,p_kiosk:KIOSK,p_pay:pay,p_coupon:coupon?coupon.code:null,p_name:$("cname").value.trim()});
+      rtPing(res.order_no);
       fetch(SB+"/functions/v1/ks-whatsapp",{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify({order_no:res.order_no})}).catch(()=>{});}
     else{const c=calc();const d=demoDB();res={order_no:"K"+new Date().toISOString().slice(5,10).replace("-","")+"-"+(1000+Math.floor(Math.random()*9000)),subtotal:c.sub,discount:r2(c.sub-c.tot),total:c.tot};
       d.orders.unshift({order_no:res.order_no,kiosk:KIOSK,branch:ls.get("ks_branch",""),phone,customer_name:$("cname").value.trim(),items:[...c.lines.map(l=>({id:l.p.id,name:l.p.name,price:l.p.price,qty:l.q,line:r2(l.p.price*l.q)})),...c.disc.map(x=>({name:x[0],qty:1,line:-x[1]}))],subtotal:c.sub,discount:res.discount,total:c.tot,pay_method:pay,status:"new",wa_status:"demo",created_at:new Date().toISOString()});saveDemo(d)}
@@ -1693,7 +1694,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797388881";
+const BUILD="1797389372";
 let __act=Date.now();["pointerdown","keydown","input"].forEach(e=>document.addEventListener(e,()=>__act=Date.now(),{passive:true,capture:true}));
 setInterval(async()=>{try{if(location.protocol==="file:")return;const att=!document.getElementById("attract").classList.contains("hide"),idle=Date.now()-__act>20000&&!Object.keys(cart).length&&!$("adm").classList.contains("on");if(!att&&!idle)return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
@@ -1749,6 +1750,12 @@ async function bgTick(){if(bgBusy)return;
   if(raw){const n=Date.now();const fp=findCode(raw);if((raw===bgLast.c&&n-bgLast.t<4000)||(fp&&$("pdOv").classList.contains("on")&&fp.id===pdId)){bgLast={c:raw,t:n}}else{bgLast={c:raw,t:n};try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=1250;o.connect(g);g.connect(a.destination);g.gain.value=.15;o.start();o.stop(a.currentTime+.12)}catch(e){}onScan(raw)}}}catch(e){}
  bgBusy=false}
 setInterval(bgTick,90);setTimeout(()=>{bgInit().then(()=>{try{if(bgDet){const c=document.createElement("canvas");c.width=c.height=64;bgDet.detect(c).catch(()=>{})}}catch(e){}})},1500);document.addEventListener("visibilitychange",()=>{if(document.hidden)bgStop()});
+
+/* ===== إشعار فوري لجهاز الكاشير (Realtime) ===== */
+let RTC=null;async function rtChan(){if(RTC)return RTC;try{if(!window.supabase)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+ const cl=window.supabase.createClient(SB,KEY,{auth:{persistSession:false}});RTC=cl.channel("ks-print",{config:{broadcast:{ack:false}}});await new Promise(r=>{RTC.subscribe(st=>{if(st==="SUBSCRIBED")r()});setTimeout(r,4000)})}catch(e){RTC=null}return RTC}
+async function rtPing(no){try{const c=await rtChan();if(c)await c.send({type:"broadcast",event:"order",payload:{no,kiosk:KIOSK,at:Date.now()}})}catch(e){}}
+setTimeout(()=>{if(LIVE)rtChan()},5000);
 function wcStop(){clearInterval(wTimer);wTimer=null;if(wStream){wStream.getTracks().forEach(t=>t.stop());wStream=null}wPrev=null;wHits=0}
 const wCv=document.createElement("canvas");wCv.width=64;wCv.height=48;const wCx=wCv.getContext("2d",{willReadFrequently:true});
 async function wcTick(){if(wBusy)return;const v=$("wcam");if(!attractOn()||!v.videoWidth)return;if(Date.now()-wLast<WC().cooldown*1000)return;wBusy=true;
