@@ -589,6 +589,12 @@ body.ltr .sp,body.ltr .tile .lb,body.ltr .pcs,body.ltr .cpk{text-align:left}
 .cmd b{font-size:calc(17px*var(--fs));color:var(--deep);margin-top:4px}.cmd em{font-style:normal;color:var(--mut);font-size:12.5px;font-weight:600}
 .cdev{display:inline-flex;align-items:center;gap:8px;background:#e2f4f3;color:#0b6b6b;border-radius:14px;padding:6px 6px 6px 12px;font-size:calc(16px*var(--fs))}.cdev b{color:var(--deep)}
 .cdev button{background:#0f8a8a;color:#fff;border-radius:10px;padding:6px 12px;font-weight:700;font-size:13px}
+
+/* صور البطاقات: احتواء كامل بدون قص */
+.sc .t,.mn .mi,.pcp .t,.sug .t,span.t{position:relative}
+.sc .t>img,.mn .mi>img,.pcp .t>img,.sug .t>img,span.t>img{position:absolute;inset:7%;width:86%!important;height:86%!important;max-width:none;max-height:none;object-fit:contain}
+.mn .mi{background:#fff;border:1px solid #eef2f5}
+.mpr b,.mpr del{white-space:nowrap;display:inline-flex;gap:3px;align-items:baseline}.mpr b *,.mpr del *{display:inline!important}
 </style>
 </head>
 <body>
@@ -1663,7 +1669,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797382561";
+const BUILD="1797382853";
 let __act=Date.now();["pointerdown","keydown","input"].forEach(e=>document.addEventListener(e,()=>__act=Date.now(),{passive:true,capture:true}));
 setInterval(async()=>{try{if(location.protocol==="file:")return;const att=!document.getElementById("attract").classList.contains("hide"),idle=Date.now()-__act>20000&&!Object.keys(cart).length&&!$("adm").classList.contains("on");if(!att&&!idle)return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
