@@ -209,7 +209,7 @@ function apDone(){try{return JSON.parse(localStorage.getItem("ks_ap_done")||"[]"
 async function apTick(){if(apTick.busy)return;apTick.busy=true;try{const L=await ctl("orders",{days:1});const since=localStorage.getItem("ks_ap_since")||"";let done=apDone();
   const nw=(L||[]).filter(o=>(o.status||"new")==="new"&&o.pay_method!=="card"&&o.created_at>=since&&!done.includes(o.order_no)).sort((a,b)=>a.created_at<b.created_at?-1:1);
   for(const o of nw){done.push(o.order_no);localStorage.setItem("ks_ap_done",JSON.stringify(done.slice(-300)));await printTicket(o);try{new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=").play()}catch(e){}toast("🖨️ طلب جديد "+o.order_no+" انطبع",4000)}
-  if(nw.length&&location.hash==="#orders")go("orders")}catch(e){}apTick.busy=false}
+  if(PAGE==="orders"&&oDays===1){const sig=(L||[]).map(o=>o.order_no+(o.status||"")).join();if(sig!==apTick.sig){apTick.sig=sig;ORD=L;const f=document.activeElement&&document.activeElement.id;if(f!=="oQ")drawOrders()}}}catch(e){}apTick.busy=false}
 let TKLOGO=null;async function tkLogo(){if(TKLOGO!==null)return TKLOGO;try{const r=await fetch(SB+"/rest/v1/ks_settings?key=eq.public&select=value",{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});const j=await r.json();TKLOGO=(j[0]&&j[0].value&&j[0].value.logo)||""}catch(e){TKLOGO=""}return TKLOGO}
 async function printTicket(o){const LG=await tkLogo();return new Promise(res=>{const it=(o.items||[]);const prod=it.filter(i=>i.id),disc=it.filter(i=>!i.id);
   const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));const n=v=>(+v||0).toFixed(2).replace(/\.00$/,"");
