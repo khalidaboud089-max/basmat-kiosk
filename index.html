@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--brand:#1f5f7f;--deep:#0f3d56;--ink:#14303d;--mut:#647a85;--line:#dbe6eb;--bg:#eef4f7;--card:#fff;--gold:#f2b33d;--gold-s:#fff3d9;--red:#c9412f;--green:#1f5f7f;--green-s:#e6f0f5;--r:20px;--sh:0 1px 2px rgba(15,61,86,.06),0 8px 24px rgba(15,61,86,.08);--fs:1}
+:root{--brand:#1f5f7f;--deep:#0f3d56;--ink:#14303d;--mut:#647a85;--line:#dbe6eb;--bg:#eef4f7;--card:#fff;--gold:#f2b33d;--gold-s:#fff3d9;--red:#c9412f;--green:#1f5f7f;--green-s:#e6f0f5;--r:20px;--sh:0 1px 2px rgba(15,61,86,.06),0 8px 24px rgba(15,61,86,.08);--fs:1.18}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{font:calc(17px*var(--fs))/1.5 "Tajawal",Tahoma,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -1177,7 +1177,7 @@ ${tripList().length>=3?`<button class="tile ph2" data-c="__trip" style="--ic:#b5
 `+
   CATS.map(c=>{const p=repOf(c),R=rep4(c);return p?`<button class="tile ph2" data-c="${esc(c)}" style="${catCol(c)}">${R?`<span class="col">${R.map(x=>`<span><img src="${esc(x.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`).join("")}</span>`:`<span class="pic"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>`}<span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`
    :`<button class="tile" data-c="${esc(c)}" style="${catCol(c)}"><span class="ic">${catIc(c)}</span><span class="lb"><b>${esc(c)}</b><small>${ar(cnt(c))} منتج</small></span></button>`}).join("")+
-  `<div class="qa"><button data-act="scan"><span class="i">${I.scan}</span>امسح الكود</button><button data-act="help"><span class="i">${I.help}</span>كيف أطلب؟</button><button data-act="big"><span class="i">${I.text}</span><span id="bigL">تكبير الخط</span></button><button data-c="offers"><span class="i">${I.offers}</span>العروض</button></div>`;ordTiles()}
+  `<div class="qa"><button data-act="scan"><span class="i">${I.scan}</span>امسح الكود</button><button data-act="help"><span class="i">${I.help}</span>كيف أطلب؟</button><button data-act="big"><span class="i">${I.text}</span><span id="bigL">تصغير الخط</span></button><button data-c="offers"><span class="i">${I.offers}</span>العروض</button></div>`;ordTiles()}
 function ordTiles(){const T=$("tiles");if(!T)return;const S=window.__shwN||(window.__shwN=$("shw"));const q=k=>T.querySelector(`:scope>[data-c="${CSS.escape(k)}"]`);
  const hero=["__cases","__grip","__pc","__fix","all",PHC].map(q).filter(Boolean),next=["شواحن وكيابل","سماعات","باقات التوفير","إكسسوارات"].map(q).filter(Boolean),off=q("offers");
  T.querySelectorAll(":scope>.t5").forEach(e=>e.classList.remove("t5"));
@@ -1400,7 +1400,7 @@ async function place(pay){payM=pay;$("payOv").classList.remove("on");$("done").i
   <p style="margin-top:12px">📲 ${esc(PUB.thanks||"بتوصلك الفاتورة على الواتساب")}</p>
   <div class="btns"><button class="btn" id="newOrder">تم — طلب جديد <span id="dn"></span></button></div>`;
   let n=30;clearInterval(place.t);place.t=setInterval(()=>{n--;const e=$("dn");if(e)e.textContent="("+ar(n)+")";if(n<=0){clearInterval(place.t);reset(true)}},1000)}
-function reset(toAds){try{close3D()}catch(e){}sub="";cart={};VAR={};VBC={};PCS={};SUS={};pcStep=0;suMode=null;pcMode=null;pcWarn=false;fixT="";fixM="";fixC="";brandF="";phT="";phAll=false;cPlat="";pdVar=[];pdMiss=false;pdId=null;cModel="";cBrand="";cFam="";if(toAds&&LANG!=="ar")setLang("ar");if($("cname"))$("cname").value="";coupon=null;phone="";q="";$("q").value="";$("cpn").value="";$("cmsg").textContent="";cat="offers";view="home";sort="";[...$("sort").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===0));
+function reset(toAds){try{close3D()}catch(e){}try{document.documentElement.style.removeProperty("--fs");$("bigL").textContent="تصغير الخط"}catch(e){}sub="";cart={};VAR={};VBC={};PCS={};SUS={};pcStep=0;suMode=null;pcMode=null;pcWarn=false;fixT="";fixM="";fixC="";brandF="";phT="";phAll=false;cPlat="";pdVar=[];pdMiss=false;pdId=null;cModel="";cBrand="";cFam="";if(toAds&&LANG!=="ar")setLang("ar");if($("cname"))$("cname").value="";coupon=null;phone="";q="";$("q").value="";$("cpn").value="";$("cmsg").textContent="";cat="offers";view="home";sort="";[...$("sort").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===0));
   document.querySelectorAll(".ov").forEach(o=>o.classList.remove("on"));clearInterval(place.t);renderAll();goHome();if(toAds)showAttract()}
 
 /* الإعلانات */
@@ -1525,7 +1525,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-pinfo],but
   if("pcrst" in d){PCS={};SUS={};suMode=null;pcStep=pcMode==="su"?PC_.length:0;pcWarn=false;renderGrid();return}
   if(d.cm){cModel=d.cm;renderGrid();$("main").scrollTop=0;return}
   if("cchg" in d){cModel="";renderGrid();$("main").scrollTop=0;return}
-  if(d.act){if(d.act==="help")$("helpOv").classList.add("on");else if(d.act==="scan")toast("📷 مرّر باركود المنتج قدام الكاميرا اللي فوق الشاشة — يتعرف عليه على طول",4000);else if(d.act==="ss")showAttract();else{const b=document.documentElement.style.getPropertyValue("--fs")==="1.18";document.documentElement.style.setProperty("--fs",b?"1":"1.18");$("bigL").textContent=b?"تكبير الخط":"تصغير الخط"}return}
+  if(d.act){if(d.act==="help")$("helpOv").classList.add("on");else if(d.act==="scan")toast("📷 مرّر باركود المنتج قدام الكاميرا اللي فوق الشاشة — يتعرف عليه على طول",4000);else if(d.act==="ss")showAttract();else{const b=getComputedStyle(document.documentElement).getPropertyValue("--fs").trim()!=="1";document.documentElement.style.setProperty("--fs",b?"1":"1.18");$("bigL").textContent=b?"تكبير الخط":"تصغير الخط"}return}
   if(d.oc!=null){if(d.oc)showList(d.oc);return}
   if(d.s!=null&&t.parentElement.id==="sort"){sort=d.s;[...t.parentElement.children].forEach(b=>b.setAttribute("aria-pressed",b===t));renderGrid();return}
   if(d.inc){add(d.inc,1,true);return}
@@ -1720,7 +1720,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797462797";
+const BUILD="1797462948";
 let __act=Date.now();["pointerdown","keydown","input"].forEach(e=>document.addEventListener(e,()=>__act=Date.now(),{passive:true,capture:true}));
 setInterval(async()=>{try{if(location.protocol==="file:")return;const att=!document.getElementById("attract").classList.contains("hide"),idle=Date.now()-__act>20000&&!Object.keys(cart).length&&!$("adm").classList.contains("on");if(!att&&!idle)return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
