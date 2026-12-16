@@ -609,7 +609,7 @@ body.ltr .sp,body.ltr .tile .lb,body.ltr .pcs,body.ltr .cpk{text-align:left}
     <div class="tr"><button class="lg" id="logoBtn" aria-label="بصمة الاهتمام"><img id="sideLogo" alt=""></button>
       <div class="tt"><b id="secT">وش تبي اليوم؟</b><small id="secS">اختر من الأقسام</small></div>
       <label class="search">${I.search}<input id="q" type="search" placeholder="ابحث عن منتج…" autocomplete="off" aria-label="بحث"></label>
-      <button class="hb hide" id="homeBtn">${I.back}رجوع</button><button class="hb hide" id="homeTop" aria-label="الرئيسية">🏠 الرئيسية</button><button class="hb cartb" id="topCart" aria-label="السلة">${I.cart}<i id="cnt2">0</i></button><button class="hb" id="restart" aria-label="ابدأ من جديد">${I.reset}</button></div>
+      <button class="hb hide" id="homeBtn">${I.back}رجوع</button><button class="hb hide" id="homeTop" aria-label="الرئيسية">🏠 الرئيسية</button><button class="hb langb" id="langBtn" data-noi18n aria-label="Language"><b>🌐</b><span>English</span></button><button class="hb cartb" id="topCart" aria-label="السلة">${I.cart}<i id="cnt2">0</i></button><button class="hb" id="restart" aria-label="ابدأ من جديد">${I.reset}</button></div>
   </header>
   <main id="main">
     <section id="home">
@@ -1492,7 +1492,7 @@ addEventListener("popstate",()=>{const ov=document.querySelector(".ov.on");if(ov
 $("camX").onclick=closeCam;
 $("openCart").onclick=$("goBtn").onclick=()=>{renderCart();$("cartOv").classList.add("on")};
 $("restart").onclick=()=>{reset(false);toast("بدأنا من جديد")};
-document.querySelectorAll("[data-start]").forEach(b=>b.onclick=e=>{e.stopPropagation();setLang(b.dataset.start);$("attract").classList.add("hide");goHome();scrollTo(0,0);wake()});$("homeTop").onclick=()=>{goHome()};
+document.querySelectorAll("[data-start]").forEach(b=>b.onclick=e=>{e.stopPropagation();setLang(b.dataset.start);$("attract").classList.add("hide");goHome();scrollTo(0,0);wake()});$("homeTop").onclick=()=>{goHome()};$("langBtn").onclick=()=>setLang(LANG==="ar"?"en":"ar");
 $("cpnBtn").onclick=async()=>{const v=$("cpn").value.trim().toUpperCase(),m=$("cmsg");if(!v)return;let c=null;
   try{c=LIVE?await rpc("ks_check_coupon",{p_code:v}):(COUP.find(x=>x.on!==false&&String(x.code).toUpperCase()===v)||null)}catch(e){}
   if(c){coupon=c;m.style.color="var(--green)";m.textContent=`✔ تم تطبيق الكوبون: ${c.type==="amt"?ar(c.v)+" ر.س":ar(c.v)+"٪"} خصم`}else{coupon=null;m.style.color="var(--red)";m.textContent="الكود غير صحيح"}renderAll()};
@@ -1663,7 +1663,7 @@ $("admBody").addEventListener("click",async e=>{const t=e.target.closest("button
 /* تشغيل */
 if(/cashier/.test(location.hash))setTimeout(openPin,600);
 /* تحديث تلقائي: يفحص نسخة جديدة كل 10 دقائق ويحدّث والجهاز على شاشة العروض */
-const BUILD="1797381766";
+const BUILD="1797382561";
 let __act=Date.now();["pointerdown","keydown","input"].forEach(e=>document.addEventListener(e,()=>__act=Date.now(),{passive:true,capture:true}));
 setInterval(async()=>{try{if(location.protocol==="file:")return;const att=!document.getElementById("attract").classList.contains("hide"),idle=Date.now()-__act>20000&&!Object.keys(cart).length&&!$("adm").classList.contains("on");if(!att&&!idle)return;
  const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const tx=await r.text();const m=tx.match(/const BUILD="(\d+)"/);
